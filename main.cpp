@@ -1,5 +1,7 @@
 #include <FEHLCD.h>
 #include <FEHImages.h> 
+#include <FEHKeyboard.h>
+#include <FEHUtility.h>
 
 // screen size is 320 x 240
 // coordinates for center of the screen
@@ -9,12 +11,13 @@ const int yCenter = 119;
 class Character
 {
     public:
-        void up();
-        void down();
-        void right();
-        void left();
+        void up(void);
+        void down(void);
+        void right(void);
+        void left(void);
         void teleportTo(int x, int y);
         Character();
+        void show(void);
 
     private:
         FEHImage sprite;
@@ -45,7 +48,30 @@ int main(void)
 
     while(1)
     {
-        LCD.Update();
+        // Redraw screen every .05 seconds
+        LCD.Clear();
+        background.Draw(0, 0);
+
+        // check for key presses, move that direction
+        if(Keyboard.isPressed(KEY_W) || Keyboard.isPressed(KEY_UP))
+        {
+            StickGuy.up();
+        }
+        if(Keyboard.isPressed(KEY_S) || Keyboard.isPressed(KEY_DOWN))
+        {
+            StickGuy.down();
+        }
+        if(Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_RIGHT))
+        {
+            StickGuy.right();
+        }
+        if(Keyboard.isPressed(KEY_A) || Keyboard.isPressed(KEY_LEFT))
+        {
+            StickGuy.left();
+        }
+        StickGuy.show(); // redraw the character
+
+        Sleep(.05);
     }
     return 0;
 }
@@ -88,5 +114,39 @@ Character::Character()
 void Character::teleportTo(int x, int y)
 {
     // subtract desired position by .5 width and height so that the sprite is centered where you want it to be
-    sprite.Draw(x - width/2, y - height/2);
+    xPosition = x - width/2;
+    yPosition = y - height/2;
+    show();
+}
+
+/*
+
+Movement Functions
+- Andrew Seiverth
+
+*/
+
+void Character::up()
+{
+    yPosition--;
+}
+
+void Character::down()
+{
+    yPosition++;
+}
+
+void Character::right()
+{
+    xPosition++;
+}
+
+void Character::left()
+{
+    xPosition--;
+}
+
+void Character::show()
+{
+    sprite.Draw(xPosition, yPosition);
 }
