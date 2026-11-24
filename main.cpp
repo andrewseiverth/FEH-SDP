@@ -16,8 +16,8 @@ class Character
         void right(void);
         void left(void);
         void teleportTo(int x, int y);
-        Character();
         void show(void);
+        Character();
 
     private:
         FEHImage sprite;
@@ -26,18 +26,12 @@ class Character
 
 };
 
-class Background
-{
-    public:
-        Background(FEHImage);
-
-};
-
 int main(void)
 {
     FEHImage background;
-    background.Open("assets/Sprite-0003.png");
-    // Draw a unicorn in the top left corner
+    background.Open("assets/Sprite-0005.png");
+    // Draw background (top left corner)
+    int x = 0, y = 0;
     background.Draw(0, 0);
     // Close the image
     background.Close(); 
@@ -45,30 +39,29 @@ int main(void)
     // declare StickGuy class
     // automatically draws it to the center of the screen (as of now)
     Character StickGuy;
-
     while(1)
     {
         // Redraw screen every .05 seconds
-        LCD.Clear();
-        background.Draw(0, 0);
 
         // check for key presses, move that direction
         if(Keyboard.isPressed(KEY_W) || Keyboard.isPressed(KEY_UP))
         {
-            StickGuy.up();
+            y++;
         }
         if(Keyboard.isPressed(KEY_S) || Keyboard.isPressed(KEY_DOWN))
         {
-            StickGuy.down();
+            y--;
         }
         if(Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_RIGHT))
         {
-            StickGuy.right();
+            x--;
         }
         if(Keyboard.isPressed(KEY_A) || Keyboard.isPressed(KEY_LEFT))
         {
-            StickGuy.left();
+            x++;
         }
+        LCD.Clear();
+        background.Draw(x, y);
         StickGuy.show(); // redraw the character
 
         Sleep(.05);
@@ -79,7 +72,8 @@ int main(void)
 /************************************************/
 /*                                              */
 /*              CLASS FUNCTIONS                 */
-/*                                              */                   
+/*                 Character                    */
+/*                                              */                    
 /************************************************/
 
 /*
@@ -93,6 +87,7 @@ int main(void)
 Character::Character()
 {
     // open sprite
+    // could add if here with argument for constructor to pick which character
     sprite.Open("assets/Sprite-0002.png");
     // Close the image
     sprite.Close();
