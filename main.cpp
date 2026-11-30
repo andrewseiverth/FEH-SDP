@@ -64,7 +64,7 @@ int main(void)
         background.Draw(x, y);
         StickGuy.show(); // redraw the character
 
-        Sleep(.05);
+        Sleep(.01);
     }
     return 0;
 }
