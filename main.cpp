@@ -1,38 +1,48 @@
 #include <FEHLCD.h>
 #include <FEHImages.h> 
-#include <FEHKeyboard.h>
 #include <FEHUtility.h>
+#include <String>
+
+using namespace std;
 
 // screen size is 320 x 240
 // coordinates for center of the screen
 const int xCenter = 159;
 const int yCenter = 119;
 
-const int buttonWidth = 60;
-const int buttonHeight = 20;
-
 class Menu
 {
     public:
         Menu();
-        void drawMenu(void);
+        bool run(void);
     private:
-        FEHImage menuBackground;
+        const int buttonWidth = 60;
+        const int buttonHeight = 20;
+        int buttonStart;
+        int buttonPressed;
+        FEHImage background;
         FEHImage logo;
+        void draw(void);
+        int senseInput(void);
 };
 
 int main(void)
 {
     Menu mainMenu;
-    // Draw background (top left corner)
 
-    mainMenu.drawMenu();
-
-    while(1)
+    while(mainMenu.run())
     {
-        // game logic
-        LCD.Update();
-        Sleep(.01);
+        // pre game loop stuff
+        LCD.Clear();
+        LCD.SetBackgroundColor(BLUE);
+        LCD.WriteLine("Game Starting...");
+
+        while(1)
+        {
+            // game logic
+            LCD.Update();
+            Sleep(.01);
+        }
     }
     
     return 0;
@@ -41,22 +51,56 @@ int main(void)
 Menu::Menu()
 {
     // pre load images
-    menuBackground.Open("assets/menuBackground.png");
-    menuBackground.Close();     // Close the image
+    background.Open("assets/menuBackground.png");
+    background.Close();     // Close the image
 
     logo.Open("assets/logo.png");
     logo.Close();     // Close the image
 }
 
-void Menu::drawMenu()
+bool Menu::run()
 {
-    int buttonStart = xCenter - buttonWidth/2;
-    // draw the background
-    menuBackground.Draw(0, 0);
+    draw();
+    buttonPressed = senseInput();
 
+    string toPrint = "Button " + to_string(buttonPressed) + " pressed";
+
+    LCD.WriteLine(toPrint);
+
+    Sleep(2);
+
+    if (buttonPressed == 1)
+    {
+        // play game
+        return true;
+    }
+    else if (buttonPressed == 4)
+    {
+        // quit game
+        return false;
+    }
+    else if (buttonPressed == 2)
+    {
+        // stats menu 
+    }
+    else if (buttonPressed == 3)
+    {
+        // credits menu
+    }
+    
+}
+
+void Menu::draw()
+{
+    buttonStart = xCenter - buttonWidth/2;
+    // draw the background
+    background.Draw(0, 0);
+
+    // draw logo
     logo.Draw(xCenter - 50, 10);
 
-    LCD.DrawRectangle(buttonStart, 100, buttonWidth, buttonHeight);
+    // draw buttons w/ text
+    LCD.DrawRectangle(buttonStart, 100, buttonWidth, buttonHeight); // store button locations in array??
     LCD.WriteAt("Play", buttonStart, 100);
 
     LCD.DrawRectangle(buttonStart, 130, buttonWidth, buttonHeight);
@@ -67,4 +111,35 @@ void Menu::drawMenu()
 
     LCD.DrawRectangle(buttonStart, 190, buttonWidth, buttonHeight);
     LCD.WriteAt("Quit", buttonStart, 190);
+}
+
+int Menu::senseInput()
+{
+    int x, y;
+
+    while(true) // don't just stop at the first click if it doesn't touch a button
+    {
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+
+        // where as it touched?
+        if (x >= buttonStart && x<=buttonStart+buttonWidth)
+        {
+            if (y >= 100 && y <= 100 + buttonHeight)
+            {
+                return 1;
+            }
+            else if (y >= 130 && y <= 130 + buttonHeight)
+            {
+                return 2;
+            }
+            else if (y >= 160 && y <= 160 + buttonHeight)
+            {
+                return 3;
+            }
+            else if (y >= 190 && y <= 190 + buttonHeight)
+            {
+                return 4;
+            }
+        }
+    }
 }
