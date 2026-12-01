@@ -12,13 +12,13 @@ const int yCenter = 119;
 Menu::Menu()
 {
     // pre load images
-    background.Open("assets/menuBackground.png");
+    background.Open("assets/menu/background.png");
     background.Close();     // Close the image
 
-    logo.Open("assets/logo.png");
+    logo.Open("assets/menu/logo.png");
     logo.Close();     // Close the image
 
-    buttons.Open("assets/MenuButtons.png");
+    buttons.Open("assets/menu/buttons.png");
     buttons.Close();     // Close the image
 }
 
