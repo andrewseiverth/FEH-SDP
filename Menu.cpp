@@ -133,8 +133,8 @@ void Menu::showCredits(void)
 void Menu::backButton(void)
 {
     // draw back button
-    LCD.DrawRectangle(20, 200, 80, 20);
-    LCD.WriteAt("Back", 20, 200);
+    LCD.DrawRectangle(10, 210, 80, 20);
+    LCD.WriteAt("Back", 10, 210);
 
     // wait until back button is clicked
     cout << "Waiting for back button press" << endl;
@@ -142,7 +142,7 @@ void Menu::backButton(void)
     while (1) // keep sensing clicks until correct is found 
     {
         while(!(LCD.Touch(&x, &y))); // wait until the screen is touched
-        if (x >= 20 && x<= 100 && y >= 200 && y <= 220)
+        if (x >= 10 && x<= 90 && y >= 210 && y <= 230)
         {
             // button was clicked
             cout << "Button was clicked!" << endl;
