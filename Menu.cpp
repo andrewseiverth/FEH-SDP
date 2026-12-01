@@ -172,7 +172,7 @@ void Menu::backButton(void)
     // draw back button
     LCD.DrawRectangle(10, 210, 80, 20);
     LCD.SetFontScale(1.0);
-    LCD.WriteAt("Back", 10, 210);
+    LCD.WriteAt("Back", 25, 210);
 
     // wait until back button is clicked
     cout << "Waiting for back button press" << endl;
