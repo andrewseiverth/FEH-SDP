@@ -1,6 +1,7 @@
 #include "Menu.h"
 #include <FEHLCD.h>
 #include <FEHImages.h>
+#include <FEHSound.h>
 
 using namespace std;
 
@@ -8,6 +9,8 @@ using namespace std;
 // coordinates for center of the screen
 const int xCenter = 159;
 const int yCenter = 119;
+
+FEHSound interactSound("assets/interact.wav");
 
 Menu::Menu()
 {
@@ -24,15 +27,18 @@ Menu::Menu()
 
 bool Menu::run()
 {
-    // TODO: play menu music
+    // play background music
+    FEHSound backgroundMusic("assets/menu/music.wav");
+    backgroundMusic.play();
 
     while(1) // keep redrawing menu until exit out
     {
         showMain();
         buttonPressed = senseInput();
+        interactSound.play();
 
         cout << "Button " << buttonPressed << " was pressed." << endl;
-        
+
         if (buttonPressed == 1)
         {
             // play game
@@ -181,4 +187,6 @@ void Menu::backButton(void)
             break;
         }
     }
+
+    interactSound.play();
 }

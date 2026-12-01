@@ -1,5 +1,6 @@
 #pragma once
 #include <FEHImages.h>
+#include <FEHSound.h>
 
 class Menu
 {
@@ -14,6 +15,7 @@ class Menu
         FEHImage background;
         FEHImage logo;
         FEHImage buttons;
+
         void showMain(void);
         int senseInput(void);
 
