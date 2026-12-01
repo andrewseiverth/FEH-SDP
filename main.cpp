@@ -11,21 +11,22 @@ const int yCenter = 119;
 const int buttonWidth = 60;
 const int buttonHeight = 20;
 
-void drawMenu(FEHImage menuBackground, FEHImage logo);
+class Menu
+{
+    public:
+        Menu();
+        void drawMenu(void);
+    private:
+        FEHImage menuBackground;
+        FEHImage logo;
+};
 
 int main(void)
 {
-    // pre load images
-    FEHImage menuBackground;
-    menuBackground.Open("assets/menuBackground.png");
-    menuBackground.Close();     // Close the image
-
-    FEHImage logo;
-    logo.Open("assets/logo.png");
-    logo.Close();     // Close the image
+    Menu mainMenu;
     // Draw background (top left corner)
 
-    drawMenu(menuBackground, logo);
+    mainMenu.drawMenu();
 
     while(1)
     {
@@ -37,7 +38,17 @@ int main(void)
     return 0;
 }
 
-void drawMenu(FEHImage menuBackground, FEHImage logo)
+Menu::Menu()
+{
+    // pre load images
+    menuBackground.Open("assets/menuBackground.png");
+    menuBackground.Close();     // Close the image
+
+    logo.Open("assets/logo.png");
+    logo.Close();     // Close the image
+}
+
+void Menu::drawMenu()
 {
     int buttonStart = xCenter - buttonWidth/2;
     // draw the background
