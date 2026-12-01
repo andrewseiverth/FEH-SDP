@@ -25,6 +25,11 @@ class Menu
         FEHImage buttons;
         void draw(void);
         int senseInput(void);
+
+        void showStats(void);
+        void showInstructions(void);
+        void showCredits(void);
+        void backButton(void);
 };
 
 int main(void)
@@ -36,7 +41,7 @@ int main(void)
         // pre game loop stuff
         LCD.Clear();
         LCD.SetBackgroundColor(BLUE);
-        LCD.WriteLine("Game Starting...");
+        LCD.WriteLine("Play game here");
 
         while(1)
         {
@@ -64,41 +69,38 @@ Menu::Menu()
 
 bool Menu::run()
 {
-    draw();
-    buttonPressed = senseInput();
+    while(1)
+    {
+        draw();
+        buttonPressed = senseInput();
 
-    string toPrint = "Button " + to_string(buttonPressed) + " pressed";
+        cout << "Button " << buttonPressed << " was pressed." << endl;
 
-    LCD.WriteLine(toPrint);
-
-    Sleep(2);
-
-    if (buttonPressed == 1)
-    {
-        // play game
-        return true;
+        if (buttonPressed == 1)
+        {
+            // play game
+            return true;
+        }
+        else if (buttonPressed == 2)
+        {
+            showStats();
+        }
+        else if (buttonPressed == 3)
+        {
+            // controls menu
+            showInstructions();
+        }
+        else if (buttonPressed == 4)
+        {
+            // credits menu
+            showCredits();
+        }
+        else if (buttonPressed == 5)
+        {
+            // quit game
+            return false;
+        }
     }
-    else if (buttonPressed == 2)
-    {
-        // stats menu 
-        return true;
-    }
-    else if (buttonPressed == 3)
-    {
-        // controls menu
-        return true;
-    }
-    else if (buttonPressed == 4)
-    {
-        // credits menu
-        return true;
-    }
-    else if (buttonPressed == 5)
-    {
-        // quit game
-        return false;
-    }
-    
 }
 
 void Menu::draw()
@@ -145,6 +147,51 @@ int Menu::senseInput()
             {
                 return 5;
             }
+        }
+    }
+}
+
+void Menu::showStats(void)
+{
+    LCD.Clear();
+    LCD.WriteLine("Statistics");
+
+    backButton();
+}
+
+void Menu::showInstructions(void)
+{
+    LCD.Clear();
+    LCD.WriteLine("Controls");
+
+    backButton();
+}
+
+void Menu::showCredits(void)
+{
+    LCD.Clear();
+    LCD.WriteLine("Credits");
+
+    backButton();
+}
+
+void Menu::backButton(void)
+{
+    // draw back button
+    LCD.DrawRectangle(20, 200, 80, 20);
+    LCD.WriteAt("Back", 20, 200);
+
+    cout << "Waiting for back button press" << endl;
+    int x, y;
+    LCD.Touch(&x, &y);
+    while (1)
+    {
+        while(!(LCD.Touch(&x, &y))); // wait until the screen is touched
+        if (x >= 20 && x<= 100 && y >= 200 && y <= 220)
+        {
+            // button was clicked
+            cout << "Button was clicked!" << endl;
+            break;
         }
     }
 }
