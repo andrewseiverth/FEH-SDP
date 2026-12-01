@@ -17,8 +17,8 @@ class Menu
         bool run(void);
     private:
         const int buttonWidth = 112;
-        const int buttonHeight = 140;
-        int buttonStart;
+        const int buttonHeight = 142;
+        int buttonStartX;
         int buttonPressed;
         FEHImage background;
         FEHImage logo;
@@ -105,7 +105,7 @@ bool Menu::run()
 
 void Menu::draw()
 {
-    buttonStart = xCenter - buttonWidth/2;
+    buttonStartX = xCenter - buttonWidth/2;
     // draw the background
     background.Draw(0, 0);
 
@@ -113,7 +113,7 @@ void Menu::draw()
     logo.Draw(xCenter - 60, 10);
 
     // draw buttons w/ text
-    buttons.Draw(xCenter - 55, 90);
+    buttons.Draw(buttonStartX, 90);
 }
 
 int Menu::senseInput()
@@ -125,25 +125,25 @@ int Menu::senseInput()
         while(!LCD.Touch(&x, &y)); // wait until the screen is touched
 
         // where as it touched?
-        if (x >= buttonStart && x<=buttonStart+buttonWidth)
+        if (x >= buttonStartX && x <= buttonStartX + buttonWidth)
         {
-            if (y >= 104 && y <= 129)
+            if (y >= 90 && y <= 115)
             {
                 return 1;
             }
-            else if (y >= 133 && y <= 153)
+            else if (y >= 119 && y <= 140)
             {
                 return 2;
             }
-            else if (y >= 157 && y <= 185)
+            else if (y >= 144 && y <= 172)
             {
                 return 3;
             }
-            else if (y >= 190 && y <= 214)
+            else if (y >= 176 && y <= 201)
             {
                 return 4;
             }
-            else if (y >= 218 && y <= 243)
+            else if (y >= 205 && y <= 231)
             {
                 return 5;
             }
@@ -181,10 +181,10 @@ void Menu::backButton(void)
     LCD.DrawRectangle(20, 200, 80, 20);
     LCD.WriteAt("Back", 20, 200);
 
+    // wait until back button is clicked
     cout << "Waiting for back button press" << endl;
     int x, y;
-    LCD.Touch(&x, &y);
-    while (1)
+    while (1) // keep sensing clicks until correct is found 
     {
         while(!(LCD.Touch(&x, &y))); // wait until the screen is touched
         if (x >= 20 && x<= 100 && y >= 200 && y <= 220)
