@@ -24,13 +24,15 @@ Menu::Menu()
 
 bool Menu::run()
 {
-    while(1)
+    // TODO: play menu music
+
+    while(1) // keep redrawing menu until exit out
     {
-        draw();
+        showMain();
         buttonPressed = senseInput();
 
         cout << "Button " << buttonPressed << " was pressed." << endl;
-
+        
         if (buttonPressed == 1)
         {
             // play game
@@ -55,10 +57,12 @@ bool Menu::run()
             // quit game
             return false;
         }
+
+        LCD.Clear();
     }
 }
 
-void Menu::draw()
+void Menu::showMain()
 {
     buttonStartX = xCenter - buttonWidth/2;
     // draw the background
@@ -108,8 +112,21 @@ int Menu::senseInput()
 
 void Menu::showStats(void)
 {
+    // dummy stat values
+    int fish_temp = 12;
+    int coins_temp = 112;
+    int distance_temp = 1200;
+
     LCD.Clear();
-    LCD.WriteLine("Statistics");
+    LCD.Write("Statistics\n");
+    LCD.SetFontScale(.5);
+
+    LCD.Write("\nFish Caught: ");
+    LCD.Write(fish_temp);
+    LCD.Write("\nCoins Collected: ");
+    LCD.Write(coins_temp);
+    LCD.Write("\nDistance Traveled: ");
+    LCD.WriteLine(distance_temp);
 
     backButton();
 }
@@ -119,6 +136,14 @@ void Menu::showInstructions(void)
     LCD.Clear();
     LCD.WriteLine("Controls");
 
+    LCD.SetFontScale(.5);
+    LCD.WriteLine(" ");
+    LCD.WriteLine("Fish your way to freedom or collect all fish! Sell your fish in the shop to buy bait and better rods to increase your chances of catching better fish!");
+    LCD.WriteLine(" ");
+    LCD.WriteLine("WASD or arrow keys to move");
+    LCD.WriteLine("C to cast your rod");
+    LCD.WriteLine("E to interact with shop/items");
+
     backButton();
 }
 
@@ -127,6 +152,12 @@ void Menu::showCredits(void)
     LCD.Clear();
     LCD.WriteLine("Credits");
 
+    LCD.SetFontScale(.5);
+    LCD.WriteLine(" ");
+    LCD.WriteLine("Final Project for FEH. Developed by Andrew Seiverth and Preston Duncan.");
+    LCD.WriteLine(" ");
+    LCD.WriteLine("Generative AI assisted in the creation of some UI elements.");
+
     backButton();
 }
 
@@ -134,6 +165,7 @@ void Menu::backButton(void)
 {
     // draw back button
     LCD.DrawRectangle(10, 210, 80, 20);
+    LCD.SetFontScale(1.0);
     LCD.WriteAt("Back", 10, 210);
 
     // wait until back button is clicked

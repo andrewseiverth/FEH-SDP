@@ -14,7 +14,7 @@ class Menu
         FEHImage background;
         FEHImage logo;
         FEHImage buttons;
-        void draw(void);
+        void showMain(void);
         int senseInput(void);
 
         void showStats(void);
