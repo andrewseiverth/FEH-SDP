@@ -11,7 +11,7 @@ const int yCenter = 119;
 int main(void)
 {
     FEHImage menuBackground;
-    menuBackground.Open("assets/temp-menu-background.png");
+    menuBackground.Open("assets/background.png");
     // Draw background (top left corner)
     int x = 0, y = 0;
     menuBackground.Draw(0, 0);
