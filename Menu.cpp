@@ -1,3 +1,9 @@
+/**
+ * Class to handle main menu of game
+ * @author A. Seiverth
+ * SDP Documentation Referenced
+ */
+
 #include "Menu.h"
 #include <FEHLCD.h>
 #include <FEHImages.h>
@@ -12,6 +18,11 @@ const int yCenter = 119;
 
 FEHSound interactSound("assets/interact.wav");
 
+/**
+ * Constructor Function
+ * Loads image files that will be used in menu
+ * @author A. Seiverth
+ */
 Menu::Menu()
 {
     // pre load images
@@ -25,20 +36,28 @@ Menu::Menu()
     buttons.Close();     // Close the image
 }
 
+/**
+ * Handles the logic and control of the menu.
+ * @author A. Seiverth
+ * @return Returns bool. True if game is to continue, false if it should end.
+ */
 bool Menu::run()
 {
+    int buttonPressed;
+    
     // play background music
     FEHSound backgroundMusic("assets/menu/music.wav");
     backgroundMusic.play();
 
     while(1) // keep redrawing menu until exit out
     {
-        showMain();
-        buttonPressed = senseInput();
-        interactSound.play();
+        showMain(); // show 
+        buttonPressed = senseInput(); // wait for a button to be pressed
+        interactSound.play(); // play little sound effect after button is pressed
 
         cout << "Button " << buttonPressed << " was pressed." << endl;
 
+        // do what the button says
         if (buttonPressed == 1)
         {
             // play game
@@ -64,9 +83,14 @@ bool Menu::run()
             return false;
         }
 
-        LCD.Clear();
+        LCD.Clear(); // clear screen before menu is redrawn
     }
 }
+
+/**
+ * Displays the background, logo, and buttons of the main menu
+ * @author A. Seiverth
+ */
 
 void Menu::showMain()
 {
@@ -81,6 +105,11 @@ void Menu::showMain()
     buttons.Draw(buttonStartX, 90);
 }
 
+/**
+ * Waits until a button is pressed and determines which one is pressed
+ * @author A. Seiverth
+ * @return Returns an int 1-5 for which button is clicked (1 is highest on screen/play, 5 lowest/quit)
+ */
 int Menu::senseInput()
 {
     int x, y;
@@ -116,6 +145,10 @@ int Menu::senseInput()
     }
 }
 
+/**
+ * Shows the statistics menu
+ * @author A. Seiverth
+ */
 void Menu::showStats(void)
 {
     // dummy stat values
@@ -137,6 +170,10 @@ void Menu::showStats(void)
     backButton();
 }
 
+/**
+ * Shows the instructions menu
+ * @author A. Seiverth
+ */
 void Menu::showInstructions(void)
 {
     LCD.Clear();
@@ -153,6 +190,10 @@ void Menu::showInstructions(void)
     backButton();
 }
 
+/**
+ * Shows the credits menu
+ * @author A. Seiverth
+ */
 void Menu::showCredits(void)
 {
     LCD.Clear();
@@ -167,6 +208,10 @@ void Menu::showCredits(void)
     backButton();
 }
 
+/**
+ * Creates a back button that can be used to return to the main menu
+ * @author A. Seiverth
+ */
 void Menu::backButton(void)
 {
     // draw back button
