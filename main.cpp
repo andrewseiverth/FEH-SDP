@@ -16,12 +16,13 @@ class Menu
         Menu();
         bool run(void);
     private:
-        const int buttonWidth = 60;
-        const int buttonHeight = 20;
+        const int buttonWidth = 112;
+        const int buttonHeight = 140;
         int buttonStart;
         int buttonPressed;
         FEHImage background;
         FEHImage logo;
+        FEHImage buttons;
         void draw(void);
         int senseInput(void);
 };
@@ -56,6 +57,9 @@ Menu::Menu()
 
     logo.Open("assets/logo.png");
     logo.Close();     // Close the image
+
+    buttons.Open("assets/MenuButtons.png");
+    buttons.Close();     // Close the image
 }
 
 bool Menu::run()
@@ -74,18 +78,25 @@ bool Menu::run()
         // play game
         return true;
     }
-    else if (buttonPressed == 4)
-    {
-        // quit game
-        return false;
-    }
     else if (buttonPressed == 2)
     {
         // stats menu 
+        return true;
     }
     else if (buttonPressed == 3)
     {
+        // controls menu
+        return true;
+    }
+    else if (buttonPressed == 4)
+    {
         // credits menu
+        return true;
+    }
+    else if (buttonPressed == 5)
+    {
+        // quit game
+        return false;
     }
     
 }
@@ -97,20 +108,10 @@ void Menu::draw()
     background.Draw(0, 0);
 
     // draw logo
-    logo.Draw(xCenter - 50, 10);
+    logo.Draw(xCenter - 60, 10);
 
     // draw buttons w/ text
-    LCD.DrawRectangle(buttonStart, 100, buttonWidth, buttonHeight); // store button locations in array??
-    LCD.WriteAt("Play", buttonStart, 100);
-
-    LCD.DrawRectangle(buttonStart, 130, buttonWidth, buttonHeight);
-    LCD.WriteAt("Statistics", buttonStart, 130);
-
-    LCD.DrawRectangle(buttonStart, 160, buttonWidth, buttonHeight);
-    LCD.WriteAt("Credits", buttonStart, 160);
-
-    LCD.DrawRectangle(buttonStart, 190, buttonWidth, buttonHeight);
-    LCD.WriteAt("Quit", buttonStart, 190);
+    buttons.Draw(xCenter - 55, 90);
 }
 
 int Menu::senseInput()
@@ -124,21 +125,25 @@ int Menu::senseInput()
         // where as it touched?
         if (x >= buttonStart && x<=buttonStart+buttonWidth)
         {
-            if (y >= 100 && y <= 100 + buttonHeight)
+            if (y >= 104 && y <= 129)
             {
                 return 1;
             }
-            else if (y >= 130 && y <= 130 + buttonHeight)
+            else if (y >= 133 && y <= 153)
             {
                 return 2;
             }
-            else if (y >= 160 && y <= 160 + buttonHeight)
+            else if (y >= 157 && y <= 185)
             {
                 return 3;
             }
-            else if (y >= 190 && y <= 190 + buttonHeight)
+            else if (y >= 190 && y <= 214)
             {
                 return 4;
+            }
+            else if (y >= 218 && y <= 243)
+            {
+                return 5;
             }
         }
     }
