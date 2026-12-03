@@ -3,6 +3,18 @@
 #include <FEHImages.h>
 #include <Menu.h>
 
+using namespace std;
+
+class DarkenScreen
+{
+    public:
+        DarkenScreen();
+        void darken(void);
+    private:
+        FEHImage Darken;
+        int x, y;
+};
+
 class Icons
 {
     public:
@@ -13,12 +25,19 @@ class Icons
         FEHImage shop;
 
         void drawIcons(void);
-        void loadIcons(void);
-        //bool clicked(void);
+        void loadIcons(DarkenScreen);
+        bool clicked();
 
     private:
+        int x, y;
+        DarkenScreen darken;
 
 };
+
+void myFunction(void)
+{
+    cout << "hi" << endl;
+}
 
 int main(void)
 {
@@ -29,9 +48,7 @@ int main(void)
     background.Open("assets/landscape.png");
     background.Close();
 
-    FEHImage darken;
-    darken.Open("assets/darken.png");
-    darken.Close();
+    DarkenScreen darken;
 
     Icons menubar;
 
@@ -41,9 +58,9 @@ int main(void)
         Sleep(.1); // debounce
         LCD.Clear();
 
-        menubar.loadIcons();
+        menubar.loadIcons(darken);
 
-        int x, y;
+        
 
         while(1)
         {
@@ -52,22 +69,13 @@ int main(void)
             // draw stuff to screen
             background.Draw(0, 0);
             menubar.drawIcons();
+            
+            if(menubar.clicked()) // quit button clicked
+            {
+                break;
+            }
 
             // touch logic will be moved into function/method and is not complete
-            if (LCD.Touch(&x, &y))
-            {
-                if (y >= 1 && y <= 14)
-                {
-                    if ( x>= 1 && x <= 14)
-                    {
-                        break;
-                    }
-                }
-                darken.Draw(0, 0);
-                Sleep(.1); // debounce
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
-            }
 
             Sleep(.05);
             LCD.Clear();
@@ -77,7 +85,7 @@ int main(void)
     return 0;
 }
 
-void Icons::loadIcons(void)
+void Icons::loadIcons(DarkenScreen input)
 {
     menu.Open("assets/icons/menu.png");
     save.Open("assets/icons/save.png");
@@ -90,6 +98,8 @@ void Icons::loadIcons(void)
     log.Close();
     stats.Close();
     shop.Close();
+
+    darken = input;
 }
 
 void Icons::drawIcons(void)
@@ -99,4 +109,74 @@ void Icons::drawIcons(void)
     log.Draw(32, 1);
     stats.Draw(48, 1);
     shop.Draw(64, 1);
+}
+
+bool Icons::clicked()
+{
+    if (LCD.Touch(&x, &y))
+    {
+        if (y >= 1 && y <= 14)
+        {
+            if (x>= 1 && x <= 14)
+            {
+                return true;
+            }
+            else if (x>= 16 && x <= 30)
+            {
+                // save
+                cout << "save clicked" << endl;
+
+                darken.darken();
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+            else if (x>= 32 && x <= 46)
+            {
+                // open fish log
+                cout << "fish log clicked" << endl;
+
+                darken.darken();
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+            else if (x>= 48 && x <= 62)
+            {
+                // open stats
+                cout << "stats clicked" << endl;
+
+                darken.darken();
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+            else if (x>= 64 && x <= 76)
+            {
+                // open shop
+                cout << "shop clicked" << endl;
+
+                darken.darken();
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+
+            return false; // quit not clicked
+        }
+    }
+}
+
+void darkenScreen(FEHImage darken)
+{
+    darken.Draw(0, 0);
+    Sleep(.1); // debounce
+}
+
+DarkenScreen::DarkenScreen()
+{
+    Darken.Open("assets/darken.png");
+    Darken.Close();
+}
+
+void DarkenScreen::darken()
+{
+    Darken.Draw(0, 0);
+    Sleep(.1); // debounce
 }
