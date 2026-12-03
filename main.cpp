@@ -56,8 +56,6 @@ int main(void)
             // touch logic will be moved into function/method and is not complete
             if (LCD.Touch(&x, &y))
             {
-                darken.Draw(0, 0);
-                Sleep(.1); // debounce
                 if (y >= 1 && y <= 14)
                 {
                     if ( x>= 1 && x <= 14)
@@ -65,6 +63,8 @@ int main(void)
                         break;
                     }
                 }
+                darken.Draw(0, 0);
+                Sleep(.1); // debounce
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
                 Sleep(.1); // debounce
             }
