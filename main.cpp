@@ -74,7 +74,7 @@ int main(void)
 }
 
 Character::Character(int x, int y) {
-    sprite.Open("assets/Character.png");
+    sprite.Open("assets/fisherman/forward/row/1.png");
     xPosition = x;
     yPosition = y;
     width = 15;
@@ -129,16 +129,16 @@ void move(Backdrop *background, Character *player) {
 }
 
 Backdrop::Backdrop() {
-    foreground.Open("assets/Water.png");
+    foreground.Open("assets/landscapes/water.png");
     fx = 0;
     fWidth = 1024;
-    midground.Open("assets/Trees.png");
+    midground.Open("assets/landscapes/trees.png");
     mx = 0;
     mWidth = 1024;
-    background.Open("assets/Mountains.png");
+    background.Open("assets/landscapes/mountains.png");
     bx = 0;
     bWidth = 1024;
-    farBackground.Open("assets/Sky.png");
+    farBackground.Open("assets/landscapes/sky.png");
     fbx = 0;
     fbWidth = 1024;
 }
