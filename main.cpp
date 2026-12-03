@@ -1,6 +1,11 @@
 #include <FEHLCD.h>
 #include <FEHUtility.h>
+#include <FEHKeyboard.h>
 #include <Menu.h>
+
+using namespace std;
+
+const int screenX = 320;
 
 class Backdrop {
     public:
@@ -11,37 +16,129 @@ class Backdrop {
         bool canMoveLeft();
         void Draw();
         void closeImages();
+
+        void getPositions() {
+            cout << "\nfx = " << fx << "\nmx = " << mx  << "\nbx = " << bx;
+        }
+
     private:
         FEHImage foreground;
-        int fx, fy, fWidth;
+        int fx, fWidth;
         FEHImage midground;
-        int mx, my, mWidth;
+        int mx, mWidth;
         FEHImage background;
-        int bx, by, bWidth;
+        int bx, bWidth;
+        FEHImage farBackground;
+        int fbx, fbWidth;
 
         const int fStep = 4, mStep = 2, bStep = 1;
 };
 
-void move(Backdrop);
+void move(Backdrop *);
 
 int main(void)
 {
     Menu mainMenu;
+    Backdrop Scenery = Backdrop();
+    FEHImage player;
+    player.Open("assets/Character.png");
 
     while(mainMenu.run())
     {
         // pre game loop stuff
-        LCD.Clear();
-        LCD.SetBackgroundColor(BLUE);
-        LCD.WriteLine("Play game here");
-
-        while(1)
+        while(true)
         {
-            // game logic
+            Scenery.Draw();
+            player.Draw(159, 119);
             LCD.Update();
             Sleep(.01);
+            move(&Scenery);
+            LCD.Clear();
         }
     }
-    
+    Scenery.closeImages();
     return 0;
+}
+
+/**
+ * Move one step of the specified size in direction according to arrow keys or WASD
+ * @author P. Duncan
+ * @param background
+ *      The object containing the foreground, middleground, and background images to be moved
+ */
+void move(Backdrop *background) {
+    if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D)) {
+        if (background->canMoveRight()) {
+            background->moveRight();
+        }
+    } else if (Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)) {
+        if (background->canMoveLeft()) {
+            background->moveLeft();
+        }
+    }
+}
+
+Backdrop::Backdrop() {
+    foreground.Open("assets/Water.png");
+    fx = 0;
+    fWidth = 1024;
+    midground.Open("assets/Trees.png");
+    mx = 0;
+    mWidth = 1024;
+    background.Open("assets/Mountains.png");
+    bx = 0;
+    bWidth = 1024;
+    farBackground.Open("assets/Sky.png");
+    fbx = 0;
+    fbWidth = 1024;
+}
+
+void Backdrop::moveRight() {
+    fx -= fStep;
+    mx -= mStep;
+    bx -= bStep;
+}
+
+void Backdrop::moveLeft() {
+    fx += fStep;
+    mx += mStep;
+    bx += bStep;
+}
+
+bool Backdrop::canMoveRight() {
+    bool result = false;
+    if (fx + fWidth > screenX + fStep) {
+        if (mx + mWidth > screenX + mStep) {
+            if (bx + bWidth > screenX -bStep) {
+                result = true;
+            }
+        }
+    }
+    return result;
+}
+
+bool Backdrop::canMoveLeft() {
+    bool result = false;
+    if (fx + fStep < 0) {
+        if (mx + mStep < 0) {
+            if (bx + bStep < 0) {
+                result = true;
+            }
+        }
+    }
+    return result;
+}
+
+void Backdrop::Draw() {
+    farBackground.Draw(fbx, 0);
+    background.Draw(bx, 0);
+    midground.Draw(mx, 0);
+    foreground.Draw(fx, 0);
+}
+
+void Backdrop::closeImages() {
+    foreground.Close();
+    midground.Close();
+    background.Close();
+    farBackground.Close();
 }
