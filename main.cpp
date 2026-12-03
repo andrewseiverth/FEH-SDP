@@ -5,17 +5,7 @@
 
 using namespace std;
 
-class DarkenScreen
-{
-    public:
-        DarkenScreen();
-        void darken(void);
-    private:
-        FEHImage Darken;
-        int x, y;
-};
-
-class Icons
+class MenuBar
 {
     public:
         FEHImage menu;
@@ -24,33 +14,34 @@ class Icons
         FEHImage stats;
         FEHImage shop;
 
-        void drawIcons(void);
-        void loadIcons(DarkenScreen);
-        bool clicked();
+        MenuBar();
+        void drawMenuBar(void);
+        int clicked();
 
     private:
         int x, y;
-        DarkenScreen darken;
-
 };
 
-void myFunction(void)
-{
-    cout << "hi" << endl;
-}
+// prototypes
+void darkenScreen(FEHImage darken);
 
 int main(void)
 {
     // run once
+    // load assets
     Menu mainMenu;
     
     FEHImage background;
     background.Open("assets/landscape.png");
     background.Close();
 
-    DarkenScreen darken;
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
 
-    Icons menubar;
+    MenuBar menubar;
+
+    int x, y;
 
     while(mainMenu.run())
     {
@@ -58,24 +49,52 @@ int main(void)
         Sleep(.1); // debounce
         LCD.Clear();
 
-        menubar.loadIcons(darken);
-
-        
-
         while(1)
         {
             // game logic
 
             // draw stuff to screen
             background.Draw(0, 0);
-            menubar.drawIcons();
+            menubar.drawMenuBar();
             
-            if(menubar.clicked()) // quit button clicked
+            // check to see if any of the top menu buttons are interacted with
+            int buttonClicked = menubar.clicked();
+            if (buttonClicked == 1) // quit button clicked
             {
                 break;
             }
+            else if (buttonClicked == 2)
+            {
+                // save
 
-            // touch logic will be moved into function/method and is not complete
+                // TODO: save the game
+            }
+            else if (buttonClicked == 3)
+            {
+                // open fish log
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+            else if (buttonClicked == 4)
+            {
+                // open stats
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
+            else if (buttonClicked == 5)
+            {
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            }
 
             Sleep(.05);
             LCD.Clear();
@@ -85,7 +104,13 @@ int main(void)
     return 0;
 }
 
-void Icons::loadIcons(DarkenScreen input)
+void darkenScreen(FEHImage darken)
+{
+    darken.Draw(0, 0);
+    Sleep(.1); // debounce
+}
+
+MenuBar::MenuBar()
 {
     menu.Open("assets/icons/menu.png");
     save.Open("assets/icons/save.png");
@@ -98,11 +123,9 @@ void Icons::loadIcons(DarkenScreen input)
     log.Close();
     stats.Close();
     shop.Close();
-
-    darken = input;
 }
 
-void Icons::drawIcons(void)
+void MenuBar::drawMenuBar(void)
 {
     menu.Draw(1, 1);
     save.Draw(16, 1);
@@ -111,7 +134,7 @@ void Icons::drawIcons(void)
     shop.Draw(64, 1);
 }
 
-bool Icons::clicked()
+int MenuBar::clicked()
 {
     if (LCD.Touch(&x, &y))
     {
@@ -119,64 +142,34 @@ bool Icons::clicked()
         {
             if (x>= 1 && x <= 14)
             {
-                return true;
+                return 1;
             }
             else if (x>= 16 && x <= 30)
             {
                 // save
                 cout << "save clicked" << endl;
-
-                darken.darken();
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                return 2;
             }
             else if (x>= 32 && x <= 46)
             {
                 // open fish log
                 cout << "fish log clicked" << endl;
-
-                darken.darken();
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                return 3;
             }
             else if (x>= 48 && x <= 62)
             {
                 // open stats
                 cout << "stats clicked" << endl;
-
-                darken.darken();
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                return 4;
             }
             else if (x>= 64 && x <= 76)
             {
                 // open shop
                 cout << "shop clicked" << endl;
-
-                darken.darken();
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                return 5;
             }
-
-            return false; // quit not clicked
         }
     }
-}
 
-void darkenScreen(FEHImage darken)
-{
-    darken.Draw(0, 0);
-    Sleep(.1); // debounce
-}
-
-DarkenScreen::DarkenScreen()
-{
-    Darken.Open("assets/darken.png");
-    Darken.Close();
-}
-
-void DarkenScreen::darken()
-{
-    Darken.Draw(0, 0);
-    Sleep(.1); // debounce
+    return 0; // have to return something (no button clicked)
 }
