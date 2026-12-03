@@ -1,7 +1,10 @@
 #include "MenuBar.h"
 #include <FEHImages.h>
+#include <FEHSound.h>
 
 using namespace std;
+
+FEHSound interactSound2("assets/interact.wav");
 
 MenuBar::MenuBar()
 {
@@ -35,29 +38,34 @@ int MenuBar::clicked()
         {
             if (x>= 1 && x <= 14)
             {
+                interactSound2.play(); // play little sound effect after button is pressed
                 return 1;
             }
             else if (x>= 16 && x <= 30)
             {
                 // save
+                interactSound2.play(); // play little sound effect after button is pressed
                 cout << "save clicked" << endl;
                 return 2;
             }
             else if (x>= 32 && x <= 46)
             {
                 // open fish log
+                interactSound2.play(); // play little sound effect after button is pressed
                 cout << "fish log clicked" << endl;
                 return 3;
             }
             else if (x>= 48 && x <= 62)
             {
                 // open stats
+                interactSound2.play(); // play little sound effect after button is pressed
                 cout << "stats clicked" << endl;
                 return 4;
             }
             else if (x>= 64 && x <= 76)
             {
                 // open shop
+                interactSound2.play(); // play little sound effect after button is pressed
                 cout << "shop clicked" << endl;
                 return 5;
             }
