@@ -1,11 +1,15 @@
 #include <FEHLCD.h>
 #include <FEHUtility.h>
 #include <FEHKeyboard.h>
+#include <FEHRandom.h>
 #include <Menu.h>
 
 using namespace std;
 
-const int screenX = 320, xCenter = 159, yCenter = 119;
+const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 4;
+//Must be ordered
+const float chanceCatches[] = {0.25, 0.33, 0.5, 0.65}, fishLengths[] = {25, 18, 23, 15}, fishWeights[] = {0.37, 0.13, 0.24, 0.08};
+const string fishRarity[] = {"Epic", "Rare", "Common", "Mid"}, fishNames[] = {"Guppy", "Trout", "Flounder", "Clownfish"};
 
 class Character {
     public:
@@ -49,28 +53,94 @@ class Backdrop {
 };
 
 void move(Backdrop *, Character *);
+int fish(Character *);
+void dispFish(int);
+void refresh(Backdrop *, Character *);
+
 
 int main(void)
 {
     Menu mainMenu;
     Backdrop Scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
+    bool isCasting = false;
+    int fishNum, clickX, clickY;
     
     while(mainMenu.run())
     {
         // pre game loop stuff
         while(true)
         {
-            LCD.Clear();
-            Scenery.Draw();
-            player.Draw();
-            LCD.Update();
+            refresh(&Scenery, &player);
             Sleep(.01);
-            move(&Scenery, &player);
+            if (isCasting) {
+                fishNum = fish(&player);
+                dispFish(fishNum);
+                isCasting = false;
+            } else {
+                move(&Scenery, &player);
+            }
+            if (Keyboard.isPressed(KEY_C)) {
+                isCasting = true;
+                Sleep(0.1);
+            }
         }
     }
     Scenery.closeImages();
     return 0;
+}
+
+/**
+ * Clear screen and redraw background & character
+ */
+void refresh(Backdrop *background, Character *player) {
+    LCD.Clear();
+    background->Draw();
+    player->Draw();
+    LCD.Update();
+}
+
+/**
+ * Fish waiting until a fish is caught. There is a defined chance-per-second to catch each fish type
+ */
+int fish (Character * player) {
+    int randNum, maxNum = 32767, fishNum = -1;
+    for (int i = numChances; i > 0 && fishNum < 0; i--) {
+        randNum = Random.RandInt(); //Random int [0, 32767]
+        Sleep(1.0);
+        if (randNum <= maxNum*chanceCatches[i - 1]) {
+            fishNum = i;
+        }
+    }
+    return fishNum;
+}
+
+/**
+ * Display the "You caught a fish message"
+ */
+void dispFish(int fishNum) {
+    FEHImage message, fishPic;
+    string fishSprite = "assets/fish/Pixel River Fish/Content/fish_" + to_string(fishNum) + ".png";
+    int x, y, trash;
+    message.Open("assets/DisplayMessage.png");
+    fishPic.Open(fishSprite.c_str());
+    
+    LCD.Clear();    //TODO: Replace with the grayed out gameplay screen
+
+    string length = to_string(fishLengths[fishNum-1]), weight = to_string(fishWeights[fishNum-1]);
+    length = length.substr(0, 4);
+    weight = weight.substr(0, 4);
+
+    message.Draw(56, 40);
+    fishPic.Draw(35, 67);
+    LCD.SetFontScale(0.5);
+    LCD.WriteAt(fishNames[fishNum-1], 183, 83);
+    LCD.WriteAt(length, 205, 106);
+    LCD.WriteAt(weight, 205, 122);
+    LCD.WriteAt(fishRarity[fishNum-1], 205, 137);
+    LCD.WriteAt("Click anywhere to return to game", 62, 180);
+    LCD.Update();
+    while (!LCD.Touch(&trash, &trash)) {}
 }
 
 Character::Character(int x, int y) {
