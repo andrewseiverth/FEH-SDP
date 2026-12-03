@@ -5,7 +5,25 @@
 
 using namespace std;
 
-const int screenX = 320;
+const int screenX = 320, xCenter = 159, yCenter = 119;
+
+class Character {
+    public:
+        Character(int, int);
+        void moveRight();
+        void moveLeft();
+        bool canMoveRight();
+        bool canMoveLeft();
+        bool isCentered();
+        void Draw();
+        void closeSprite();
+    private:
+        FEHImage sprite;
+        int width, height;
+        int xPosition, yPosition;
+        int stepSize = 4;
+};
+
 
 class Backdrop {
     public:
@@ -16,10 +34,6 @@ class Backdrop {
         bool canMoveLeft();
         void Draw();
         void closeImages();
-
-        void getPositions() {
-            cout << "\nfx = " << fx << "\nmx = " << mx  << "\nbx = " << bx;
-        }
 
     private:
         FEHImage foreground;
@@ -34,31 +48,63 @@ class Backdrop {
         const int fStep = 4, mStep = 2, bStep = 1;
 };
 
-void move(Backdrop *);
+void move(Backdrop *, Character *);
 
 int main(void)
 {
     Menu mainMenu;
     Backdrop Scenery = Backdrop();
-    FEHImage player;
-    player.Open("assets/Character.png");
-
+    Character player = Character(xCenter, yCenter);
+    
     while(mainMenu.run())
     {
         // pre game loop stuff
         while(true)
         {
+            LCD.Clear();
             Scenery.Draw();
-            player.Draw(159, 119);
+            player.Draw();
             LCD.Update();
             Sleep(.01);
-            move(&Scenery);
-            LCD.Clear();
+            move(&Scenery, &player);
         }
     }
     Scenery.closeImages();
     return 0;
 }
+
+Character::Character(int x, int y) {
+    sprite.Open("assets/Character.png");
+    xPosition = x;
+    yPosition = y;
+    width = 15;
+    height = 40;
+}
+
+void Character::Draw() {
+    sprite.Draw(xPosition, yPosition);
+}
+
+void Character::closeSprite() {
+    sprite.Close();
+}
+
+void Character::moveRight() {
+    xPosition += stepSize;
+}
+void Character::moveLeft() {
+    xPosition -= stepSize;
+}
+bool Character::canMoveRight() {
+    return xPosition + width + stepSize <= screenX;
+}
+bool Character::canMoveLeft() {
+    return xPosition - stepSize >= 0;
+}
+bool Character::isCentered() {
+    return xPosition == xCenter;
+}
+
 
 /**
  * Move one step of the specified size in direction according to arrow keys or WASD
@@ -66,14 +112,18 @@ int main(void)
  * @param background
  *      The object containing the foreground, middleground, and background images to be moved
  */
-void move(Backdrop *background) {
+void move(Backdrop *background, Character *player) {
     if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D)) {
-        if (background->canMoveRight()) {
+        if (player->isCentered() && background->canMoveRight()) {
             background->moveRight();
+        } else if (player->canMoveRight()) {
+            player->moveRight();
         }
     } else if (Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)) {
-        if (background->canMoveLeft()) {
+        if (player->isCentered() && background->canMoveLeft()) {
             background->moveLeft();
+        } else if (player->canMoveLeft()) {
+            player->moveLeft();
         }
     }
 }
