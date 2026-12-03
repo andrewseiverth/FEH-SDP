@@ -51,6 +51,9 @@ bool Menu::run()
 
     while(1) // keep redrawing menu until exit out
     {
+        LCD.SetBackgroundColor(BLACK);
+        LCD.SetFontColor(WHITE);
+        LCD.SetFontScale(1.0);
         showMain(); // show 
         buttonPressed = senseInput(); // wait for a button to be pressed
         interactSound.play(); // play little sound effect after button is pressed
@@ -147,27 +150,51 @@ int Menu::senseInput()
 
 /**
  * Shows the statistics menu
- * @author A. Seiverth
+ * @author P. Duncan
  */
 void Menu::showStats(void)
 {
-    // dummy stat values
-    int fish_temp = 12;
-    int coins_temp = 112;
-    int distance_temp = 1200;
+    //Statistics - time in seconds, distance in meters
+    int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
+    int currentStats[4]; //fishCaught, coins, timeTaken, distance
+    
+    //Starting coordinate to print stat value, and how far down to change
+    int x = 200, y = 50, dy = 14;
 
-    LCD.Clear();
-    LCD.Write("Statistics\n");
-    LCD.SetFontScale(.5);
+    ifstream readAllStats, readCurrentStats;
+    readAllStats.open("AllTimeStatistics.txt");
+    readCurrentStats.open("CurrentStatistics.txt");
+    //Get the values from the stats files and store them in the arrays
+    for (int i = 0; i < 6; i++) {
+        readAllStats >> allTimeStats[i];
+    }
+    for (int i = 0; i < 4; i++) {
+        readCurrentStats >> currentStats[i];
+    }
 
-    LCD.Write("\nFish Caught: ");
-    LCD.Write(fish_temp);
-    LCD.Write("\nCoins Collected: ");
-    LCD.Write(coins_temp);
-    LCD.Write("\nDistance Traveled: ");
-    LCD.WriteLine(distance_temp);
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor(BLACK);
+    FEHImage StatsBackground;
+    //Open the Statistics Background on which to print the stats from arrays
+    StatsBackground.Open("assets/Statistics.png");
+    StatsBackground.Draw(0, 0);
 
-    backButton();
+    for (int i = 0; i < 6; i++) {
+        LCD.WriteAt(allTimeStats[i], x, y);
+        y += dy;
+        LCD.Update();
+    }
+
+    y = 156;
+
+    for (int i = 0; i < 4; i++) {
+        LCD.WriteAt(currentStats[i], x, y);
+        y += dy;
+        LCD.Update();
+    }
+
+    backStatsButton();
+    
 }
 
 /**
@@ -177,6 +204,7 @@ void Menu::showStats(void)
 void Menu::showInstructions(void)
 {
     LCD.Clear();
+    LCD.SetFontColor(WHITE);
     LCD.WriteLine("Controls");
 
     LCD.SetFontScale(.5);
@@ -197,6 +225,7 @@ void Menu::showInstructions(void)
 void Menu::showCredits(void)
 {
     LCD.Clear();
+    LCD.SetFontColor(WHITE);
     LCD.WriteLine("Credits");
 
     LCD.SetFontScale(.5);
@@ -224,11 +253,39 @@ void Menu::backButton(void)
     int x, y;
     while (1) // keep sensing clicks until correct is found 
     {
-        while(!(LCD.Touch(&x, &y))); // wait until the screen is touched
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
         if (x >= 10 && x<= 90 && y >= 210 && y <= 230)
         {
             // button was clicked
             cout << "Button was clicked!" << endl;
+            while(LCD.Touch(&x, &y)) {};
+            break;
+        }
+    }
+
+    interactSound.play();
+}
+
+/**
+ * Creates a back button that can be used to return to the main menu
+ * @author P. Duncan
+ */
+void Menu::backStatsButton(void)
+{
+    //Back button is approx 80x20 rectangle with top left corner (xCenter-40, 215)
+    
+    // wait until back button is clicked
+    cout << "Waiting for back button press" << endl;
+    int x, y;
+    while (1) // keep sensing clicks until correct is found 
+    {
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+        if (x >= xCenter-40 && x<= xCenter+40 && y >= 215 && y <= 235)
+        {
+            // button was clicked
+            cout << "Button was clicked!" << endl;
+            //Wait until button is let go of (so that quit doesn't automatically get hit)
+            while(LCD.Touch(&x, &y)) {};
             break;
         }
     }

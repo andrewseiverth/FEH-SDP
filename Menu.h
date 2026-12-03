@@ -48,4 +48,6 @@ class Menu
         void showInstructions(void);
         void showCredits(void);
         void backButton(void);
+
+        void backStatsButton(void); //added by Preston
 };
