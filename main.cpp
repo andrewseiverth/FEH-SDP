@@ -1,13 +1,15 @@
 #include <FEHLCD.h>
 #include <FEHUtility.h>
+#include <FEHImages.h>
 #include <FEHKeyboard.h>
 #include <FEHRandom.h>
 #include <Menu.h>
+#include <MenuBar.h>
 
 using namespace std;
 
 const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 4;
-//Must be ordered
+//All fish arrays ordered from rarest to least rare
 const float chanceCatches[] = {0.25, 0.33, 0.5, 0.65}, fishLengths[] = {25, 18, 23, 15}, fishWeights[] = {0.37, 0.13, 0.24, 0.08};
 const string fishRarity[] = {"Epic", "Rare", "Common", "Mid"}, fishNames[] = {"Guppy", "Trout", "Flounder", "Clownfish"};
 
@@ -24,14 +26,13 @@ class Character {
         void Draw();
         void closeSprite();
 
-        private:
+    private:
         FEHImage sprite[8];
         float imageIndex;
         int width, height;
         int xPosition, yPosition;
         int stepSize = 4;
 };
-
 
 class Backdrop {
     public:
@@ -55,28 +56,46 @@ class Backdrop {
 
         const int fStep = 4, mStep = 2, bStep = 1;
 };
-
+// prototypes
+void darkenScreen(FEHImage darken);
 void move(Backdrop *, Character *);
 int fish(Character *);
 void dispFish(int);
-void refresh(Backdrop *, Character *);
+void refresh(Backdrop *, Character *, MenuBar *);
 
 
 int main(void)
 {
+    // run once
+    // load assets
     Menu mainMenu;
+
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
+
+    MenuBar menubar;
+
     Backdrop Scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
     bool isCasting = false;
-    int fishNum, clickX, clickY;
+    int fishNum, x, y;
     
     while(mainMenu.run())
     {
-        // pre game loop stuff
-        while(true)
+        // pre game loop stuff, run once
+        Sleep(.1); // debounce
+        LCD.Clear();
+
+        while(1)
         {
-            refresh(&Scenery, &player);
+            // game logic
+            refresh(&Scenery, &player, &menubar);
+
             Sleep(.01);
+            if (Keyboard.isPressed(KEY_C)) {
+                isCasting = true;
+            }
             if (isCasting) {
                 fishNum = fish(&player);
                 dispFish(fishNum);
@@ -84,23 +103,54 @@ int main(void)
             } else {
                 move(&Scenery, &player);
             }
-            if (Keyboard.isPressed(KEY_C)) {
-                isCasting = true;
-                Sleep(0.1);
+
+
+            // check to see if any of the top menu buttons are interacted with
+            int buttonClicked = menubar.clicked();
+            // quit button clicked
+            if (buttonClicked == 1) {
+                break;
+            } else if (buttonClicked == 2) {
+                // save
+
+                // TODO: save the game
+            } else if (buttonClicked == 3) {
+                // open fish log
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            } else if (buttonClicked == 4) {
+                // open stats
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
+            } else if (buttonClicked == 5) {
+                darkenScreen(dark);
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
             }
         }
     }
+    
+    // close files and do stuff before game closes
     Scenery.closeImages();
     return 0;
 }
 
 /**
- * Clear screen and redraw background & character
+ * Clear screen and redraw background, character, and menubar
  */
-void refresh(Backdrop *background, Character *player) {
+void refresh(Backdrop *background, Character *player, MenuBar *menubar) {
     LCD.Clear();
     background->Draw();
     player->Draw();
+    menubar->drawMenuBar();
     LCD.Update();
 }
 
@@ -145,6 +195,12 @@ void dispFish(int fishNum) {
     LCD.WriteAt("Click anywhere to return to game", 62, 180);
     LCD.Update();
     while (!LCD.Touch(&trash, &trash)) {}
+}
+// darkens the screen
+void darkenScreen(FEHImage darken)
+{
+    darken.Draw(0, 0);
+    Sleep(.1); // debounce
 }
 
 Character::Character(int x, int y) {
@@ -204,8 +260,6 @@ void Character::nextImageLeft() {
     }
 }
 
-
-
 /**
  * Move one step of the specified size in direction according to arrow keys or WASD
  * @author P. Duncan
@@ -234,16 +288,16 @@ void move(Backdrop *background, Character *player) {
 }
 
 Backdrop::Backdrop() {
-    foreground.Open("assets/Water.png");
+    foreground.Open("assets/landscapes/water.png");
     fx = 0;
     fWidth = 1024;
-    midground.Open("assets/Trees.png");
+    midground.Open("assets/landscapes/trees.png");
     mx = 0;
     mWidth = 1024;
-    background.Open("assets/Mountains.png");
+    background.Open("assets/landscapes/mountains.png");
     bx = 0;
     bWidth = 1024;
-    farBackground.Open("assets/Sky.png");
+    farBackground.Open("assets/landscapes/sky.png");
     fbx = 0;
     fbWidth = 1024;
 }
