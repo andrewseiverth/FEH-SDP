@@ -29,7 +29,6 @@ class Character {
         int stepSize = 4;
 };
 
-
 class Backdrop {
     public:
         Backdrop();
@@ -60,10 +59,6 @@ int main(void)
     // run once
     // load assets
     Menu mainMenu;
-    
-    FEHImage background;
-    background.Open("assets/landscape.png");
-    background.Close();
 
     FEHImage dark;
     dark.Open("assets/darken.png");
@@ -71,9 +66,10 @@ int main(void)
 
     MenuBar menubar;
 
-    int x, y;
     Backdrop Scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
+
+    int x, y;
     
     while(mainMenu.run())
     {
@@ -88,8 +84,8 @@ int main(void)
             LCD.Clear();
 
             // draw stuff to screen
-            menubar.drawMenuBar();
             Scenery.Draw();
+            menubar.drawMenuBar();
             player.Draw();
             LCD.Update();
             Sleep(.01);
@@ -134,15 +130,15 @@ int main(void)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
                 Sleep(.1); // debounce
             }
-
-            Sleep(.05);
-            LCD.Clear();
         }
     }
+    
+    // close files and do stuff before game closes
     Scenery.closeImages();
     return 0;
 }
 
+// darkens the screen
 void darkenScreen(FEHImage darken)
 {
     darken.Draw(0, 0);
@@ -180,7 +176,6 @@ bool Character::canMoveLeft() {
 bool Character::isCentered() {
     return xPosition == xCenter;
 }
-
 
 /**
  * Move one step of the specified size in direction according to arrow keys or WASD
