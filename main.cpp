@@ -12,13 +12,17 @@ class Character {
         Character(int, int);
         void moveRight();
         void moveLeft();
+        void nextImageRight();
+        void nextImageLeft();
         bool canMoveRight();
         bool canMoveLeft();
         bool isCentered();
         void Draw();
         void closeSprite();
+
     private:
-        FEHImage sprite;
+        FEHImage sprite[8];
+        float imageIndex;
         int width, height;
         int xPosition, yPosition;
         int stepSize = 4;
@@ -74,7 +78,16 @@ int main(void)
 }
 
 Character::Character(int x, int y) {
-    sprite.Open("assets/fisherman/forward/row/1.png");
+    sprite[0].Open("assets/fisherman/forward/row/1.png");
+    sprite[1].Open("assets/fisherman/forward/row/2.png");
+    sprite[2].Open("assets/fisherman/forward/row/3.png");
+    sprite[3].Open("assets/fisherman/forward/row/4.png");
+    sprite[4].Open("assets/fisherman/reverse/row/1.png");
+    sprite[5].Open("assets/fisherman/reverse/row/2.png");
+    sprite[6].Open("assets/fisherman/reverse/row/3.png");
+    sprite[7].Open("assets/fisherman/reverse/row/4.png");
+
+    imageIndex = 0;
     xPosition = x;
     yPosition = y;
     width = 15;
@@ -82,11 +95,13 @@ Character::Character(int x, int y) {
 }
 
 void Character::Draw() {
-    sprite.Draw(xPosition, yPosition);
+    sprite[(int)imageIndex].Draw(xPosition, yPosition);
 }
 
 void Character::closeSprite() {
-    sprite.Close();
+    for (FEHImage image : sprite) {
+        image.Close();
+    }
 }
 
 void Character::moveRight() {
@@ -104,6 +119,20 @@ bool Character::canMoveLeft() {
 bool Character::isCentered() {
     return xPosition == xCenter;
 }
+void Character::nextImageRight() {
+    if (imageIndex < 3) {
+       imageIndex += 0.5;
+    } else {
+        imageIndex = 0;
+    }
+}
+void Character::nextImageLeft() {
+    if (imageIndex >= 4 && imageIndex < 7) {
+       imageIndex += 0.5;
+    } else {
+        imageIndex = 4;
+    }
+}
 
 
 /**
@@ -116,16 +145,21 @@ void move(Backdrop *background, Character *player) {
     if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D)) {
         if (player->isCentered() && background->canMoveRight()) {
             background->moveRight();
+            player->nextImageRight();
         } else if (player->canMoveRight()) {
             player->moveRight();
+            player->nextImageRight();
         }
     } else if (Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)) {
         if (player->isCentered() && background->canMoveLeft()) {
             background->moveLeft();
+            player->nextImageLeft();
         } else if (player->canMoveLeft()) {
             player->moveLeft();
+            player->nextImageLeft();
         }
     }
+    Sleep(10);
 }
 
 Backdrop::Backdrop() {
