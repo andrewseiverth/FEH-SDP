@@ -2,7 +2,7 @@
 #include <FEHUtility.h>
 #include <Menu.h>
 
-void save(int *, int *);
+
 
 int main(void)
 {
