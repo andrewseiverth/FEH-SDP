@@ -194,7 +194,9 @@ void Menu::showStats(void)
     }
 
     backStatsButton();
-    
+    readAllStats.close();
+    readCurrentStats.close();
+    StatsBackground.Close();
 }
 
 /**
