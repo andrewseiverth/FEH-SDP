@@ -5,13 +5,25 @@
 #include <FEHRandom.h>
 #include <Menu.h>
 #include <MenuBar.h>
+// #include <Math.h>
 
 using namespace std;
 
-const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 4;
+const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 60, numTiers = 8;
 //All fish arrays ordered from rarest to least rare
-const float chanceCatches[] = {0.25, 0.33, 0.5, 0.65}, fishLengths[] = {25, 18, 23, 15}, fishWeights[] = {0.37, 0.13, 0.24, 0.08};
-const string fishRarity[] = {"Epic", "Rare", "Common", "Mid"}, fishNames[] = {"Guppy", "Trout", "Flounder", "Clownfish"};
+const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Legendary", "Mythic"};
+const int fishAtTier[] = {18, 31, 40, 47, 52, 56, 59, 60};  //Minimum fish number to qualify for each corresponding tier above
+const string fishNames[] =
+{"Lucy", "Addison", "Lola", "Sydney", "Cami", "Addie", "Ryleigh", "LilyAnn", "Claudia", "Alex", "AAA", "Thanos", "BBB", "CCC", "DDD", "EEE", "FFF", "HHH",
+    "III", "Camryn (The Best Fish)", "Nolan", "Jamil", "Shaina", "Anna", "Samadhi", "JJJ", "KKK", "LLL", "MMM", "NNN", "OOO",
+    "PPP", "QQQ", "RRR", "SSS", "TTT", "UUU", "VVV", "WWW", "XXX",
+    "YYY", "ZZZ", "111", "222", "333", "444", "555",
+    "Andrew", "Preston", "666", "777", "888",
+    "UTA Emma", "UTA Nicole", "UTA Rahul", "UTA Alex",
+    "GTA Peyton", "Ryan Day", "Jeremiah Smith",
+    "Dr. H"
+};
+
 
 class Character {
     public:
@@ -20,6 +32,7 @@ class Character {
         void moveLeft();
         void nextImageRight();
         void nextImageLeft();
+        void nextImageFish();
         bool canMoveRight();
         bool canMoveLeft();
         bool isCentered();
@@ -27,7 +40,7 @@ class Character {
         void closeSprite();
 
     private:
-        FEHImage sprite[8];
+        FEHImage sprite[20];
         float imageIndex;
         int width, height;
         int xPosition, yPosition;
@@ -59,13 +72,14 @@ class Backdrop {
 // prototypes
 void darkenScreen(FEHImage darken);
 void move(Backdrop *, Character *);
-int fish(Character *);
+int fish();
 void dispFish(int);
 void refresh(Backdrop *, Character *, MenuBar *);
 
 
 int main(void)
 {
+    31-18;
     // run once
     // load assets
     Menu mainMenu;
@@ -76,7 +90,7 @@ int main(void)
 
     MenuBar menubar;
 
-    Backdrop Scenery = Backdrop();
+    Backdrop scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
     bool isCasting = false;
     int fishNum, x, y;
@@ -90,20 +104,32 @@ int main(void)
         while(1)
         {
             // game logic
-            refresh(&Scenery, &player, &menubar);
+            refresh(&scenery, &player, &menubar);
 
-            Sleep(.01);
             if (Keyboard.isPressed(KEY_C)) {
                 isCasting = true;
             }
             if (isCasting) {
-                fishNum = fish(&player);
+                //Set the sprite to the first fishing image in the correct direction
+                player.nextImageFish();
+                refresh(&scenery, &player, &menubar);
+                fishNum = fish();
+                //Run this six times to go through all 6 images of the hook animation (first is already drawn)
+                for (int i = 2; i <= 6; i++) {
+                    player.nextImageFish();
+                    refresh(&scenery, &player, &menubar);
+                    Sleep(0.01);
+                }
+                darkenScreen(dark);
                 dispFish(fishNum);
+                //Once user clicks out of fish display, return the image to rowing
+                player.nextImageFish();
+                refresh(&scenery, &player, &menubar);
                 isCasting = false;
-            } else {
-                move(&Scenery, &player);
+            //Don't bother calling function if no movement keys are pressed
+            } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
+                move(&scenery, &player);
             }
-
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
@@ -135,11 +161,14 @@ int main(void)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
                 Sleep(.1); // debounce
             }
+            
+            Sleep(.01);
         }
     }
     
     // close files and do stuff before game closes
-    Scenery.closeImages();
+    scenery.closeImages();
+    player.closeSprite();
     return 0;
 }
 
@@ -152,112 +181,6 @@ void refresh(Backdrop *background, Character *player, MenuBar *menubar) {
     player->Draw();
     menubar->drawMenuBar();
     LCD.Update();
-}
-
-/**
- * Fish waiting until a fish is caught. There is a defined chance-per-second to catch each fish type
- */
-int fish (Character * player) {
-    int randNum, maxNum = 32767, fishNum = -1;
-    for (int i = numChances; i > 0 && fishNum < 0; i--) {
-        randNum = Random.RandInt(); //Random int [0, 32767]
-        Sleep(1.0);
-        if (randNum <= maxNum*chanceCatches[i - 1]) {
-            fishNum = i;
-        }
-    }
-    return fishNum;
-}
-
-/**
- * Display the "You caught a fish message"
- */
-void dispFish(int fishNum) {
-    FEHImage message, fishPic;
-    string fishSprite = "assets/fish/Pixel River Fish/Content/fish_" + to_string(fishNum) + ".png";
-    int x, y, trash;
-    message.Open("assets/DisplayMessage.png");
-    fishPic.Open(fishSprite.c_str());
-    
-    LCD.Clear();    //TODO: Replace with the grayed out gameplay screen
-
-    string length = to_string(fishLengths[fishNum-1]), weight = to_string(fishWeights[fishNum-1]);
-    length = length.substr(0, 4);
-    weight = weight.substr(0, 4);
-
-    message.Draw(56, 40);
-    fishPic.Draw(35, 67);
-    LCD.SetFontScale(0.5);
-    LCD.WriteAt(fishNames[fishNum-1], 183, 83);
-    LCD.WriteAt(length, 205, 106);
-    LCD.WriteAt(weight, 205, 122);
-    LCD.WriteAt(fishRarity[fishNum-1], 205, 137);
-    LCD.WriteAt("Click anywhere to return to game", 62, 180);
-    LCD.Update();
-    while (!LCD.Touch(&trash, &trash)) {}
-}
-// darkens the screen
-void darkenScreen(FEHImage darken)
-{
-    darken.Draw(0, 0);
-    Sleep(.1); // debounce
-}
-
-Character::Character(int x, int y) {
-    sprite[0].Open("assets/fisherman/forward/row/1.png");
-    sprite[1].Open("assets/fisherman/forward/row/2.png");
-    sprite[2].Open("assets/fisherman/forward/row/3.png");
-    sprite[3].Open("assets/fisherman/forward/row/4.png");
-    sprite[4].Open("assets/fisherman/reverse/row/1.png");
-    sprite[5].Open("assets/fisherman/reverse/row/2.png");
-    sprite[6].Open("assets/fisherman/reverse/row/3.png");
-    sprite[7].Open("assets/fisherman/reverse/row/4.png");
-
-    imageIndex = 0;
-    xPosition = x;
-    yPosition = y;
-    width = 15;
-    height = 40;
-}
-
-void Character::Draw() {
-    sprite[(int)imageIndex].Draw(xPosition, yPosition);
-}
-
-void Character::closeSprite() {
-    for (FEHImage image : sprite) {
-        image.Close();
-    }
-}
-
-void Character::moveRight() {
-    xPosition += stepSize;
-}
-void Character::moveLeft() {
-    xPosition -= stepSize;
-}
-bool Character::canMoveRight() {
-    return xPosition + width + stepSize <= screenX;
-}
-bool Character::canMoveLeft() {
-    return xPosition - stepSize >= 0;
-}
-bool Character::isCentered() {
-    return xPosition == xCenter;
-}
-void Character::nextImageRight() {
-    if (imageIndex < 3) {
-       imageIndex += 0.5;
-    } else {
-        imageIndex = 0;
-    }
-}
-void Character::nextImageLeft() {
-    if (imageIndex >= 4 && imageIndex < 7) {
-       imageIndex += 0.5;
-    } else {
-        imageIndex = 4;
-    }
 }
 
 /**
@@ -284,7 +207,169 @@ void move(Backdrop *background, Character *player) {
             player->nextImageLeft();
         }
     }
-    Sleep(10);
+}
+
+/**
+ * Go fishing and wait until a fish is caught. 
+ */
+int fish () {
+    int randNum, maxNum = 32767, fishNum = -1;
+    float chance;
+    randNum = Random.RandInt(); //Random int [0, 32767]
+    for (int i = 1; i <= numChances && fishNum < 0; i++) {
+        chance = 90.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 90. 10% chance of catching nothing
+        if (randNum <= maxNum*chance) {
+            fishNum = i;
+        }
+        Sleep(0.05);
+    }
+    return fishNum;
+}
+
+/**
+ * Display the "You caught a fish message"
+ */
+void dispFish(int fishNum) {
+    FEHImage message;
+    int trash, maxNum = 32767;
+    message.Open("assets/DisplayMessage.png");
+    message.Draw(56, 40);
+    LCD.SetFontScale(0.5);
+    
+    if (fishNum > 0) {
+        FEHImage fishPic;
+        string fishSprite = "assets/fish/Pixel River Fish/Content/fish_" + to_string(fishNum) + ".png";
+        fishPic.Open(fishSprite.c_str());
+        
+
+        //Convert floats of length and weight to only have 3 digits and a decimal point
+        //Length: [10, 45]      Weight: [1.5, 15]
+        string length = to_string(Random.RandInt()/(maxNum/35.0) + 10), weight = to_string(Random.RandInt()/(maxNum/13.5) + 1.5);
+        length = length.substr(0, 4);
+        weight = weight.substr(0, 4);
+
+        int rarityIndex = 0;
+        //Increment rarityIndex until it is the index for the rarest category the fish number satisfies
+        while (rarityIndex < numTiers && fishNum > fishAtTier[rarityIndex]) {
+            rarityIndex++;
+        }
+
+        fishPic.Draw(35, 67);
+        LCD.WriteAt(fishNames[fishNum-1], 183, 83);
+        LCD.WriteAt(length, 205, 106);
+        LCD.WriteAt(weight, 205, 122);
+        LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
+    } else {
+        LCD.WriteAt("Nothing!", 183, 83);
+        LCD.WriteAt(0.00, 205, 106);
+        LCD.WriteAt(0.00, 205, 122);
+        LCD.WriteAt("Chud", 205, 137);
+
+    }
+    LCD.WriteAt("Click anywhere to return to game", 62, 180);
+    LCD.Update();
+    while (!LCD.Touch(&trash, &trash)) {}
+
+}
+
+// darkens the screen
+void darkenScreen(FEHImage darken)
+{
+    darken.Draw(0, 0);
+    Sleep(.1); // debounce
+}
+
+//Construct Character at the given coordinate with all images
+Character::Character(int x, int y) {
+    sprite[0].Open("assets/fisherman/forward/row/1.png");
+    sprite[1].Open("assets/fisherman/forward/row/2.png");
+    sprite[2].Open("assets/fisherman/forward/row/3.png");
+    sprite[3].Open("assets/fisherman/forward/row/4.png");
+
+    sprite[4].Open("assets/fisherman/reverse/row/1.png");
+    sprite[5].Open("assets/fisherman/reverse/row/2.png");
+    sprite[6].Open("assets/fisherman/reverse/row/3.png");
+    sprite[7].Open("assets/fisherman/reverse/row/4.png");
+
+    sprite[8].Open("assets/fisherman/forward/hook/1.png");
+    sprite[9].Open("assets/fisherman/forward/hook/2.png");
+    sprite[10].Open("assets/fisherman/forward/hook/3.png");
+    sprite[11].Open("assets/fisherman/forward/hook/4.png");
+    sprite[12].Open("assets/fisherman/forward/hook/5.png");
+    sprite[13].Open("assets/fisherman/forward/hook/6.png");
+
+    sprite[14].Open("assets/fisherman/reverse/hook/1.png");
+    sprite[15].Open("assets/fisherman/reverse/hook/2.png");
+    sprite[16].Open("assets/fisherman/reverse/hook/3.png");
+    sprite[17].Open("assets/fisherman/reverse/hook/4.png");
+    sprite[18].Open("assets/fisherman/reverse/hook/5.png");
+    sprite[19].Open("assets/fisherman/reverse/hook/6.png");
+
+    imageIndex = 0;
+    xPosition = x;
+    yPosition = y;
+    width = 15;
+    height = 40;
+}
+
+//Draw the character at its current sprite image at its current position
+void Character::Draw() {
+    sprite[(int)imageIndex].Draw(xPosition, yPosition);
+}
+
+//Close all images that make up the character
+void Character::closeSprite() {
+    for (FEHImage image : sprite) {
+        image.Close();
+    }
+}
+
+void Character::moveRight() {
+    xPosition += stepSize;
+}
+void Character::moveLeft() {
+    xPosition -= stepSize;
+}
+bool Character::canMoveRight() {
+    return xPosition + width + stepSize <= screenX;
+}
+bool Character::canMoveLeft() {
+    return xPosition - stepSize >= 0;
+}
+bool Character::isCentered() {
+    return xPosition == xCenter;
+}
+//Cycle through images
+void Character::nextImageRight() {
+    if (imageIndex <= 2) {
+       imageIndex += 0.5;
+    } else {
+        imageIndex = 0;
+    }
+}
+void Character::nextImageLeft() {
+    if (4 <= imageIndex && imageIndex <= 6) {
+       imageIndex += 0.5;
+    } else {
+        imageIndex = 4;
+    }
+}
+void Character::nextImageFish() {
+    //If the character was in right position or at the end of right fishing cycle
+    if (imageIndex <= 3) {
+        imageIndex = 8;
+    //If the character was in left position or at the end of left fishing cycle
+    } else if ((4 <= imageIndex && imageIndex <= 7)) {
+        imageIndex = 14;
+    //If character is already in fishing cycle, keep going through cycle
+    } else if (imageIndex != 13 && imageIndex != 19) {
+        imageIndex++;
+    //If character is at end of either fishing cycle, return them to rowing in that direction
+    } else if (imageIndex == 13) {
+        imageIndex = 0;
+    } else if (imageIndex == 19) {
+        imageIndex = 4;
+    }
 }
 
 Backdrop::Backdrop() {
