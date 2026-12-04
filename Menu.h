@@ -32,6 +32,7 @@ class Menu
     public:
         Menu();
         bool run(void);
+        void showStats(void);
          
     private:
         const int buttonWidth = 112;
@@ -44,7 +45,6 @@ class Menu
         void showMain(void);
         int senseInput(void);
 
-        void showStats(void);
         void showInstructions(void);
         void showCredits(void);
         void backButton(void);

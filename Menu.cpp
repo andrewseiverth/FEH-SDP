@@ -49,6 +49,12 @@ bool Menu::run()
     FEHSound backgroundMusic("assets/menu/music.wav");
     backgroundMusic.play();
 
+    ofstream writeCurrentStats;
+    writeCurrentStats.open("CurrentStatistics.txt");
+    for (int i = 1; i <= 4; i++) {
+        writeCurrentStats << 0 << "\n";
+    }
+
     while(1) // keep redrawing menu until exit out
     {
         LCD.SetBackgroundColor(BLACK);
@@ -82,7 +88,42 @@ bool Menu::run()
         }
         else if (buttonPressed == 5)
         {
-            // quit game
+            // quit game. Update All Time Stats using Current Stats
+            int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
+            int currentStats[4]; //fishCaught, coins, timeTaken, distance
+            ifstream readAllStats, readCurrentStats;
+            readAllStats.open("AllTimeStatistics.txt");
+            readCurrentStats.open("CurrentStatistics.txt");
+            //Get the values from the stats files and store them in the arrays
+            for (int i = 0; i < 6; i++) {
+                readAllStats >> allTimeStats[i];
+            }
+            for (int i = 0; i < 4; i++) {
+                readCurrentStats >> currentStats[i];
+            }
+            readAllStats.close();
+            readCurrentStats.close();
+
+            allTimeStats[0] += currentStats[0];
+            allTimeStats[1] += currentStats[1];
+
+            allTimeStats[2] = (allTimeStats[2]*allTimeStats[3] + currentStats[2])/(allTimeStats[3]+1);
+            
+            allTimeStats[3]++;
+            if (currentStats[3] > allTimeStats[4]) {
+                allTimeStats[4] = currentStats[3];
+            }
+            if (currentStats[3] < allTimeStats[5] || allTimeStats[5] == 0) {
+                allTimeStats[5] = currentStats[3];
+            }
+
+            ofstream writeAllTimeStats;
+            writeAllTimeStats.open("AllTimeStatistics.txt");
+            for (int stat : allTimeStats) {
+                writeAllTimeStats << stat << "\n";
+            }
+            writeAllTimeStats.close();
+
             return false;
         }
 
@@ -161,10 +202,10 @@ void Menu::showStats(void)
     //Starting coordinate to print stat value, and how far down to change
     int x = 200, y = 50, dy = 14;
 
+    //Get the values from the stats files and store them in the arrays
     ifstream readAllStats, readCurrentStats;
     readAllStats.open("AllTimeStatistics.txt");
     readCurrentStats.open("CurrentStatistics.txt");
-    //Get the values from the stats files and store them in the arrays
     for (int i = 0; i < 6; i++) {
         readAllStats >> allTimeStats[i];
     }
