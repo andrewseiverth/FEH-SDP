@@ -9,6 +9,7 @@ using namespace std;
 
 // prototypes
 void darkenScreen(FEHImage darken);
+void openShop(int *bait_value, int *coins);
 
 const int screenX = 320, xCenter = 159, yCenter = 119;
 
@@ -68,10 +69,14 @@ int main(void)
     dark.Open("assets/darken.png");
     dark.Close();
 
-    MenuBar menubar;
+    MenuBar menubar; // load menubar
 
     Backdrop Scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
+
+    // variables for shop implementation, merge with fishing values
+    int bait_value = 0;
+    int coins = 0;
 
     int x, y;
     
@@ -128,11 +133,9 @@ int main(void)
             }
             else if (buttonClicked == 5)
             {
+                // open shop
                 darkenScreen(dark);
-
-                // wait until closed (probably in individual function)
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                openShop(&bait_value, &coins);
             }
         }
     }
@@ -147,6 +150,44 @@ void darkenScreen(FEHImage darken)
 {
     darken.Draw(0, 0);
     Sleep(.1); // debounce
+}
+
+// shop implementation
+void openShop(int *bait_value, int *coins)
+{
+    const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
+    int level; // what difficulty level (or really stage of the shop the user is at)
+
+    // load shop gui
+    FEHImage gui[4];
+    string file_name;
+    for (int i = 0; i<4; i++)
+    {
+        file_name = "assets/shop/gui" + to_string(i+1) + ".png";
+        gui[i].Open(file_name.c_str());
+    }
+    int width = 200;
+    int height = 200;
+
+    while(true)
+    {
+        // determine what fishing difficulty level/stage of the shop the user is at
+        for (int i = 0; i < 4; i++)
+        {
+            if (*bait_value == bait_values[i])
+            {
+                level = i;
+                break;
+            }
+        }
+        gui[level].Draw(xCenter - width/2, yCenter - height/2); // shop the appropriate shop menu
+
+        // wait until closed (probably in individual function)
+        int x, y;
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+        Sleep(.1); // debounce
+        break;
+    }
 }
 
 Character::Character(int x, int y) {
