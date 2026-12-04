@@ -7,10 +7,6 @@
 
 using namespace std;
 
-// prototypes
-void darkenScreen(FEHImage darken);
-void openShop(int *bait_value, int *coins);
-
 const int screenX = 320, xCenter = 159, yCenter = 119;
 
 class Character {
@@ -57,17 +53,16 @@ class Backdrop {
         const int fStep = 4, mStep = 2, bStep = 1;
 };
 
+// prototypes
 void move(Backdrop *, Character *);
+void darkenScreen();
+void openShop(int *bait_value, int *coins);
 
 int main(void)
 {
     // run once
     // load assets
-    Menu mainMenu;
-
-    FEHImage dark;
-    dark.Open("assets/darken.png");
-    dark.Close();
+    Menu mainMenu; // load main menu
 
     MenuBar menubar; // load menubar
 
@@ -76,10 +71,11 @@ int main(void)
 
     // variables for shop implementation, merge with fishing values
     int bait_value = 0;
-    int coins = 100000;
+    int coins = 100000; // test value
 
     int x, y;
     
+    // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
     {
         // pre game loop stuff, run once
@@ -94,7 +90,7 @@ int main(void)
 
             // draw stuff to screen
             Scenery.Draw();
-            menubar.drawMenuBar();
+            menubar.draw();
             player.Draw();
             LCD.Update();
             Sleep(.01);
@@ -116,7 +112,7 @@ int main(void)
             else if (buttonClicked == 3)
             {
                 // open fish log
-                darkenScreen(dark);
+                darkenScreen();
 
                 // wait until closed (probably in individual function)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
@@ -125,7 +121,7 @@ int main(void)
             else if (buttonClicked == 4)
             {
                 // open stats
-                darkenScreen(dark);
+                darkenScreen();
 
                 // wait until closed (probably in individual function)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
@@ -134,7 +130,7 @@ int main(void)
             else if (buttonClicked == 5)
             {
                 // open shop
-                darkenScreen(dark);
+                darkenScreen();
                 openShop(&bait_value, &coins);
             }
         }
@@ -145,14 +141,27 @@ int main(void)
     return 0;
 }
 
-// darkens the screen
-void darkenScreen(FEHImage darken)
+/**
+ * Darkens the screen
+ * @author A. Seiverth
+ */
+void darkenScreen()
 {
-    darken.Draw(0, 0);
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
+    dark.Draw(0, 0);
     Sleep(.1); // debounce
 }
 
-// shop implementation
+/**
+ * Opens the shop gui and completes purchases
+ * @author A. Seiverth
+ * @param int *
+ *      A pointer to the int containing the value of the bait factor
+ * @param int *
+ *      A pointer to the int containing the coin wallet of the player
+ */
 void openShop(int *bait_value, int *coins)
 {
     const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
@@ -167,6 +176,7 @@ void openShop(int *bait_value, int *coins)
     {
         file_name = "assets/shop/gui" + to_string(i+1) + ".png";
         gui[i].Open(file_name.c_str());
+        gui[i].Close();
     }
     int width = 200;
     int height = 200;
