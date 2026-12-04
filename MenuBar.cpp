@@ -1,3 +1,9 @@
+/**
+ * Class to handle menu bar top of screen in game
+ * @author A. Seiverth
+ * SDP Documentation Referenced
+ */
+
 #include "MenuBar.h"
 #include <FEHImages.h>
 #include <FEHSound.h>
@@ -6,6 +12,11 @@ using namespace std;
 
 FEHSound interactSound2("assets/interact.wav");
 
+/**
+ * Constructor Function
+ * Loads image files that will be used in menu
+ * @author A. Seiverth
+ */
 MenuBar::MenuBar()
 {
     menu.Open("assets/icons/menu.png");
@@ -21,7 +32,11 @@ MenuBar::MenuBar()
     shop.Close();
 }
 
-void MenuBar::drawMenuBar(void)
+/**
+ * Draws the menu bar to the screen
+ * @author A. Seiverth
+ */
+void MenuBar::draw(void)
 {
     menu.Draw(1, 1);
     save.Draw(16, 1);
@@ -30,6 +45,11 @@ void MenuBar::drawMenuBar(void)
     shop.Draw(64, 1);
 }
 
+/**
+ * Checks if a button is clicked
+ * @author A. Seiverth
+ * @return Returns int representing button clicked (1-5, left to right)
+ */
 int MenuBar::clicked()
 {
     if (LCD.Touch(&x, &y))

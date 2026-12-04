@@ -7,9 +7,6 @@
 
 using namespace std;
 
-// prototypes
-void darkenScreen(FEHImage darken);
-
 const int screenX = 320, xCenter = 159, yCenter = 119;
 
 class Character {
@@ -56,25 +53,29 @@ class Backdrop {
         const int fStep = 4, mStep = 2, bStep = 1;
 };
 
+// prototypes
 void move(Backdrop *, Character *);
+void darkenScreen();
+void openShop(int *bait_value, int *coins);
 
 int main(void)
 {
     // run once
     // load assets
-    Menu mainMenu;
+    Menu mainMenu; // load main menu
 
-    FEHImage dark;
-    dark.Open("assets/darken.png");
-    dark.Close();
-
-    MenuBar menubar;
+    MenuBar menubar; // load menubar
 
     Backdrop Scenery = Backdrop();
     Character player = Character(xCenter, yCenter);
 
+    // variables for shop implementation, merge with fishing values
+    int bait_value = 0;
+    int coins = 100000; // test value
+
     int x, y;
     
+    // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
     {
         // pre game loop stuff, run once
@@ -89,7 +90,7 @@ int main(void)
 
             // draw stuff to screen
             Scenery.Draw();
-            menubar.drawMenuBar();
+            menubar.draw();
             player.Draw();
             LCD.Update();
             Sleep(.01);
@@ -111,7 +112,7 @@ int main(void)
             else if (buttonClicked == 3)
             {
                 // open fish log
-                darkenScreen(dark);
+                darkenScreen();
 
                 // wait until closed (probably in individual function)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
@@ -120,7 +121,7 @@ int main(void)
             else if (buttonClicked == 4)
             {
                 // open stats
-                darkenScreen(dark);
+                darkenScreen();
 
                 // wait until closed (probably in individual function)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
@@ -128,11 +129,9 @@ int main(void)
             }
             else if (buttonClicked == 5)
             {
-                darkenScreen(dark);
-
-                // wait until closed (probably in individual function)
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                // open shop
+                darkenScreen();
+                openShop(&bait_value, &coins);
             }
         }
     }
@@ -142,11 +141,97 @@ int main(void)
     return 0;
 }
 
-// darkens the screen
-void darkenScreen(FEHImage darken)
+/**
+ * Darkens the screen
+ * @author A. Seiverth
+ */
+void darkenScreen()
 {
-    darken.Draw(0, 0);
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
+    dark.Draw(0, 0);
     Sleep(.1); // debounce
+}
+
+/**
+ * Opens the shop gui and completes purchases
+ * @author A. Seiverth
+ * @param int *
+ *      A pointer to the int containing the value of the bait factor
+ * @param int *
+ *      A pointer to the int containing the coin wallet of the player
+ */
+void openShop(int *bait_value, int *coins)
+{
+    const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
+    const int bait_price[] = {0, 500, 5000, 50000};
+    int level; // what difficulty level (or really stage of the shop the user is at)
+    int to_buy; // temp var
+
+    // load shop gui
+    FEHImage gui[4];
+    string file_name;
+    for (int i = 0; i<4; i++)
+    {
+        file_name = "assets/shop/gui" + to_string(i+1) + ".png";
+        gui[i].Open(file_name.c_str());
+        gui[i].Close();
+    }
+    int width = 200;
+    int height = 200;
+
+    while(true)
+    {
+        // determine what fishing difficulty level/stage of the shop the user is at
+        for (int i = 0; i < 4; i++)
+        {
+            if (*bait_value == bait_values[i])
+            {
+                level = i;
+                break;
+            }
+        }
+        int guiStartX = xCenter - width/2;
+        int guiStartY = yCenter - height/2;
+        gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
+        LCD.SetFontScale(.5);
+        LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
+        LCD.SetFontScale(1);
+
+        // wait until closed (probably in individual function)
+        int x, y;
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched and determine where it is touched
+        if (x >= guiStartX + 133 && x <= guiStartX + 176)
+        {
+            if (y >= guiStartY + 68 && y <= guiStartY + 91) // uncommon bait
+                to_buy = 1;
+            else if (y >= guiStartY + 104 && y <= guiStartY + 127) // rare bait
+               to_buy = 2;
+            else if (y >= guiStartY + 141 && y <= guiStartY + 164) // master bait
+                to_buy = 3;
+            else // if none of the buttons clicked, skip the purchase logic
+                continue;
+
+            // make sure it isn't unlocked, then do purchase
+            if (level <= to_buy - 1)
+            {
+                if (*coins >= bait_price[to_buy])
+                {
+                    // buy
+                    *coins -= bait_price[to_buy];
+                    *bait_value = bait_values[to_buy];
+                }
+                else
+                {
+                    // not enough coins
+                }
+            } 
+        }
+        // close shop
+        else if (x >= guiStartX + 61 && x <= guiStartX + 135 && y >= guiStartY + 179 && y <= guiStartY + 192)
+            break;
+    }
 }
 
 Character::Character(int x, int y) {
