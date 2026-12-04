@@ -11,17 +11,17 @@ using namespace std;
 
 const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 60, numTiers = 8;
 //All fish arrays ordered from rarest to least rare
-const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Legendary", "Mythic"};
+const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {18, 31, 40, 47, 52, 56, 59, 60};  //Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
-{"Lucy", "Addison", "Lola", "Sydney", "Cami", "Addie", "Ryleigh", "LilyAnn", "Claudia", "Alex", "AAA", "Thanos", "BBB", "CCC", "DDD", "EEE", "FFF", "HHH",
-    "III", "Camryn (The Best Fish)", "Nolan", "Jamil", "Shaina", "Anna", "Samadhi", "JJJ", "KKK", "LLL", "MMM", "NNN", "OOO",
-    "PPP", "QQQ", "RRR", "SSS", "TTT", "UUU", "VVV", "WWW", "XXX",
-    "YYY", "ZZZ", "111", "222", "333", "444", "555",
-    "Andrew", "Preston", "666", "777", "888",
-    "UTA Emma", "UTA Nicole", "UTA Rahul", "UTA Alex",
-    "GTA Peyton", "Ryan Day", "Jeremiah Smith",
-    "Dr. H"
+{"Mid1", "Mid2", "Mid3", "Mid4", "Mid5", "Mid6", "Mid7", "Mid8", "Mid9", "Mid10", "Mid11", "Mid12", "Mid13", "Mid14", "Mid15", "Mid16", "Mid17", "Mid18",
+    "Common1", "Common2", "Common3", "Common4", "Common5", "Common6", "Common7", "Common8", "Common9", "Common10", "Common11", "Common12", "Common13",
+    "Uncommon1", "Uncommon2", "Uncommon3", "Uncommon4", "Uncommon5", "Uncommon6", "Uncommon7", "Uncommon8", "Uncommon9",
+    "Rare1", "Rare2", "Rare3", "Rare4", "Rare5", "Rare6", "Rare7",
+    "Unique1", "Unique2", "Unique3", "Unique4", "Unique5",
+    "Epic1", "Epic2", "Epic3", "Epic4",
+    "Exotic1", "Exotic2", "Exotic3",
+    "Mythic1"
 };
 
 
@@ -217,7 +217,7 @@ int fish () {
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 90.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 90. 10% chance of catching nothing
+        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
@@ -261,8 +261,8 @@ void dispFish(int fishNum) {
         LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
     } else {
         LCD.WriteAt("Nothing!", 183, 83);
-        LCD.WriteAt(0.00, 205, 106);
-        LCD.WriteAt(0.00, 205, 122);
+        LCD.WriteAt("0.00", 205, 106);
+        LCD.WriteAt("0.00", 205, 122);
         LCD.WriteAt("Chud", 205, 137);
 
     }
