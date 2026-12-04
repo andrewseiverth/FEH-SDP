@@ -158,6 +158,7 @@ void openShop(int *bait_value, int *coins)
     const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
     const int bait_price[] = {0, 500, 5000, 50000};
     int level; // what difficulty level (or really stage of the shop the user is at)
+    int to_buy; // temp var
 
     // load shop gui
     FEHImage gui[4];
@@ -185,8 +186,8 @@ void openShop(int *bait_value, int *coins)
         int guiStartY = yCenter - height/2;
         gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
         LCD.SetFontScale(.5);
-        string to_write = "Coins: " + to_string(*coins);
-        LCD.WriteAt(to_write, guiStartX + 26, guiStartY + 26); // write coin balance to screen
+        LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
+        LCD.SetFontScale(1);
 
         // wait until closed (probably in individual function)
         int x, y;
@@ -194,57 +195,28 @@ void openShop(int *bait_value, int *coins)
         if (x >= guiStartX + 133 && x <= guiStartX + 176)
         {
             if (y >= guiStartY + 68 && y <= guiStartY + 91) // uncommon bait
-            {
-                // make sure it isn't unlocked
-                if (level == 0)
-                {
-                    if (*coins >= bait_price[level+1])
-                    {
-                        // buy
-                        *coins -= bait_price[level+1];
-                        *bait_value = bait_values[level+1];
-                    }
-                    else
-                    {
-                        // not enough coins
-                    }
-                }
-            }
+                to_buy = 1;
             else if (y >= guiStartY + 104 && y <= guiStartY + 127) // rare bait
-            {
-               // make sure it isn't unlocked
-                if (level == 1)
-                {
-                    if (*coins >= bait_price[level+1])
-                    {
-                        // buy
-                        *coins -= bait_price[level+1];
-                        *bait_value = bait_values[level+1];
-                    }
-                    else
-                    {
-                        // not enough coins
-                    }
-                } 
-            }
+               to_buy = 2;
             else if (y >= guiStartY + 141 && y <= guiStartY + 164) // master bait
+                to_buy = 3;
+            else // if none of the buttons clicked, skip the purchase logic
+                continue;
+
+            // make sure it isn't unlocked, then do purchase
+            if (level <= to_buy - 1)
             {
-                // make sure it isn't unlocked
-                if (level == 2)
+                if (*coins >= bait_price[to_buy])
                 {
-                    if (*coins >= bait_price[level+1])
-                    {
-                        // buy
-                        *coins -= bait_price[level+1];
-                        *bait_value = bait_values[level+1];
-                    }
-                    else
-                    {
-                        // not enough coins
-                    }
+                    // buy
+                    *coins -= bait_price[to_buy];
+                    *bait_value = bait_values[to_buy];
                 }
-            }
-            
+                else
+                {
+                    // not enough coins
+                }
+            } 
         }
         // close shop
         else if (x >= guiStartX + 61 && x <= guiStartX + 135 && y >= guiStartY + 179 && y <= guiStartY + 192)
