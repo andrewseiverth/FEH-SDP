@@ -41,3 +41,5 @@ simulator_libraries/
 
 # Project specific
 game
+AllTimeStatistics
+CurrentStatistics

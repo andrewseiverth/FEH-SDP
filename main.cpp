@@ -14,14 +14,14 @@ const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 60, numTiers
 const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {18, 31, 40, 47, 52, 56, 59, 60};  //Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
-{"Mid1", "Mid2", "Mid3", "Mid4", "Mid5", "Mid6", "Mid7", "Mid8", "Mid9", "Mid10", "Mid11", "Mid12", "Mid13", "Mid14", "Mid15", "Mid16", "Mid17", "Mid18",
-    "Common1", "Common2", "Common3", "Common4", "Common5", "Common6", "Common7", "Common8", "Common9", "Common10", "Common11", "Common12", "Common13",
-    "Uncommon1", "Uncommon2", "Uncommon3", "Uncommon4", "Uncommon5", "Uncommon6", "Uncommon7", "Uncommon8", "Uncommon9",
-    "Rare1", "Rare2", "Rare3", "Rare4", "Rare5", "Rare6", "Rare7",
-    "Unique1", "Unique2", "Unique3", "Unique4", "Unique5",
-    "Epic1", "Epic2", "Epic3", "Epic4",
-    "Exotic1", "Exotic2", "Exotic3",
-    "Mythic1"
+{"Bluefish", "Sea Bream", "Sunfish", "Bass", "Bluegill", "Panfish", "Greengill", "Treefish", "Perch", "Bass", "Perch", "Perch", "Perch", "Rock Bass", "Roach", "Roach", "Carp", "Common Rudd",
+    "Rudd", "Barbel", "Carp", "Mud Carp", "Shiner", "Mooneye", "Bream", "Herring", "Minnow", "Chub", "Grass Carp", "Steed", "Tench",
+    "Whitefish", "Shad", "Smelt", "Sardine", "Sucker Fish", "Trout", "Bass", "Brook Trout", "Pikehead",
+    "Pike", "Pike Fish", "Carp", "River Minnow", "Common Carp", "Goldfish", "Bigmouth",
+    "Gibel Carp", "Bass", "Drum", "Goldfish", "Buffalo Fish",
+    "Carpsucker", "Sunfish", "Flounder", "Red Snapper",
+    "Sturgeon", "Sturgeon", "Eel",
+    "Catfish"
 };
 
 class Character {
@@ -87,18 +87,29 @@ int main(void)
 
     MenuBar menubar;
 
-    Backdrop scenery = Backdrop();
-    Character player = Character(xCenter, yCenter);
     bool isCasting = false;
     int fishNum, x, y;
-    
+
     while(mainMenu.run())
     {
-        // pre game loop stuff, run once
+        /*
+         * pre game loop stuff, run once
+         */
+        //Make new character and background each run to start at the correct position
+        Character player = Character(xCenter, yCenter);
+        Backdrop scenery = Backdrop();
         Sleep(.1); // debounce
         LCD.Clear();
 
-        //Read in all of the needed stats to arrays
+        //Reset current stats for new run
+        ofstream writeCurrentStats;
+        writeCurrentStats.open("CurrentStatistics.txt");
+        for (int i = 0; i < 4; i++) {
+            writeCurrentStats << "0" << "\n";
+        }
+        writeCurrentStats.close();
+
+        //Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
         readAllStats.open("AllTimeStatistics.txt");
         readCurrentStats.open("CurrentStatistics.txt");
@@ -116,7 +127,6 @@ int main(void)
         readCurrentStats.close();
         
         int startTime = time(NULL);
-
         while(1)
         {
             // game logic
@@ -168,6 +178,21 @@ int main(void)
             int buttonClicked = menubar.clicked();
             if (buttonClicked == 1) //Quit button clicked, return to menu
             {
+                //Save------------------------------------
+                currentStats[2] += time(NULL) - startTime;
+                ofstream writeCurrentStats;
+                //Divide the distance by 10 to get a real-feeling value, then restore value in array
+                int remainder = currentStats[3]%10;
+                currentStats[3] /= 10;
+                writeCurrentStats.open("CurrentStatistics.txt");
+                for (int stat : currentStats) {
+                    writeCurrentStats << stat << "\n";
+                }
+                currentStats[3] *= 10;
+                currentStats[3] += remainder;
+                writeCurrentStats.close();
+                //Save------------------------------------
+
                 break;
             }
             else if (buttonClicked == 2) //Save button clicked, update current stats
@@ -198,6 +223,7 @@ int main(void)
             }
             else if (buttonClicked == 4) //Display Stats
             {
+                //Save------------------------------------
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 ofstream writeCurrentStats;
                 writeCurrentStats.open("CurrentStatistics.txt");
@@ -209,6 +235,7 @@ int main(void)
                 currentStats[3] *= 10;
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
+                //Save------------------------------------
 
                 mainMenu.showStats();
 
@@ -328,7 +355,7 @@ int dispFish(int fishNum) {
         }
 
         fishPic.Draw(35, 67);
-        LCD.WriteAt(fishNames[fishNum-1], 183, 83);
+        LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
         LCD.WriteAt(fishRarity[rarityIndex], 205, 137);

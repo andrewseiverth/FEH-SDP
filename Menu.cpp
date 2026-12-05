@@ -49,11 +49,52 @@ bool Menu::run()
     FEHSound backgroundMusic("assets/menu/music.wav");
     backgroundMusic.play();
 
-    ofstream writeCurrentStats;
-    writeCurrentStats.open("CurrentStatistics.txt");
-    for (int i = 1; i <= 4; i++) {
+    int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
+    int currentStats[4]; //fishCaught, coins, timeTaken, distance
+    ifstream readAllStats, readCurrentStats;
+    readAllStats.open("AllTimeStatistics.txt");
+    readCurrentStats.open("CurrentStatistics.txt");
+    //Get the values from the stats files and store them in the arrays
+    for (int i = 0; i < 6; i++) {
+        readAllStats >> allTimeStats[i];
+    }
+    for (int i = 0; i < 4; i++) {
+        readCurrentStats >> currentStats[i];
+    }
+    readAllStats.close();
+    readCurrentStats.close();
+
+    allTimeStats[0] += currentStats[0];
+    allTimeStats[1] += currentStats[1];
+
+    if (allTimeStats[3] > -1) {
+        allTimeStats[2] = (allTimeStats[2]*(allTimeStats[3]) + currentStats[2])/(allTimeStats[3]+1);
+    }
+
+    allTimeStats[3]++;
+    if (currentStats[3] > allTimeStats[4]) {
+        allTimeStats[4] = currentStats[3];
+    }
+    if (currentStats[3] < allTimeStats[5] || allTimeStats[5] == 0) {
+        allTimeStats[5] = currentStats[3];
+    }
+
+    cout << "\nNew All Stats:\n";
+    for (int stat : allTimeStats) {
+        cout << stat << "\n";
+    }
+
+    ofstream writeAllTimeStats, writeCurrentStats;
+    writeAllTimeStats.open("AllTimeStatistics.txt");
+    writeCurrentStats.open("CurrentStatitics.txt");
+    for (int stat : allTimeStats) {
+        writeAllTimeStats << stat << "\n";
+    }
+    for (int stat : currentStats) {
         writeCurrentStats << 0 << "\n";
     }
+    writeCurrentStats.close();
+    writeAllTimeStats.close();
 
     while(1) // keep redrawing menu until exit out
     {
@@ -86,44 +127,8 @@ bool Menu::run()
             // credits menu
             showCredits();
         }
-        else if (buttonPressed == 5)
+        else if (buttonPressed == 5) // quit game. Update All Time Stats using Current Stats
         {
-            // quit game. Update All Time Stats using Current Stats
-            int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
-            int currentStats[4]; //fishCaught, coins, timeTaken, distance
-            ifstream readAllStats, readCurrentStats;
-            readAllStats.open("AllTimeStatistics.txt");
-            readCurrentStats.open("CurrentStatistics.txt");
-            //Get the values from the stats files and store them in the arrays
-            for (int i = 0; i < 6; i++) {
-                readAllStats >> allTimeStats[i];
-            }
-            for (int i = 0; i < 4; i++) {
-                readCurrentStats >> currentStats[i];
-            }
-            readAllStats.close();
-            readCurrentStats.close();
-
-            allTimeStats[0] += currentStats[0];
-            allTimeStats[1] += currentStats[1];
-
-            allTimeStats[2] = (allTimeStats[2]*allTimeStats[3] + currentStats[2])/(allTimeStats[3]+1);
-            
-            allTimeStats[3]++;
-            if (currentStats[3] > allTimeStats[4]) {
-                allTimeStats[4] = currentStats[3];
-            }
-            if (currentStats[3] < allTimeStats[5] || allTimeStats[5] == 0) {
-                allTimeStats[5] = currentStats[3];
-            }
-
-            ofstream writeAllTimeStats;
-            writeAllTimeStats.open("AllTimeStatistics.txt");
-            for (int stat : allTimeStats) {
-                writeAllTimeStats << stat << "\n";
-            }
-            writeAllTimeStats.close();
-
             return false;
         }
 
@@ -257,6 +262,7 @@ void Menu::showInstructions(void)
     LCD.WriteLine("WASD or arrow keys to move");
     LCD.WriteLine("C to cast your rod");
     LCD.WriteLine("E to interact with shop/items");
+    LCD.WriteLine("Click the menu icon to quit the current run and return to menu");
 
     backButton();
 }
