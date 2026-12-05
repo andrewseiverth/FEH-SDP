@@ -175,15 +175,15 @@ int main(void)
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
                 //Divide the distance by 10 to get a real-feeling value, then restore value in array
-                // int remainder = currentStats[3]%10;
-                // currentStats[3] /= 10;
+                int remainder = currentStats[3]%10;
+                currentStats[3] /= 10;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 for (int stat : currentStats) {
                     writeCurrentStats << stat << "\n";
                 }
+                currentStats[3] *= 10;
+                currentStats[3] += remainder;
                 writeCurrentStats.close();
-                // currentStats[3] *= 10;
-                // currentStats[3] += remainder;
             }
             else if (buttonClicked == 3) //Open Fish log
             {
@@ -201,9 +201,13 @@ int main(void)
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 ofstream writeCurrentStats;
                 writeCurrentStats.open("CurrentStatistics.txt");
+                int remainder = currentStats[3]%10;
+                currentStats[3] /= 10;
                 for (int stat : currentStats) {
                     writeCurrentStats << stat << "\n";
                 }
+                currentStats[3] *= 10;
+                currentStats[3] += remainder;
                 writeCurrentStats.close();
 
                 mainMenu.showStats();
