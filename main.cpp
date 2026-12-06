@@ -466,12 +466,78 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
     int x, y;
     int page = 0;
 
-    // draw the first page
-    silhouettes[page].Draw(0, 0);
+    const int fishStartX = 40;
+
+    for (int i = 0; i<64; i++)
+    {
+        if (fish_caught[i] > 0)
+        {
+            cout << " fish " << i+1 << " has been caught" << endl;
+        }
+    }
 
     // run the fish log until quit
     while(true)
     {
+        // draw the page
+        silhouettes[page].Draw(0, 0);
+        
+        // draw the appropriate caught fish
+        
+        // first row
+        int column = 0;
+        int fish;
+        for (int i = 0; i < 4; i++)
+        {
+            fish = page*16 + i;
+            if (fish_caught[fish] > 0)
+            {
+                // the fish has been caught, draw it
+                cout << "drawing fish " << fish + 1 << endl;
+                fishPics[fish].Draw(fishStartX + column*60, 0);
+            }
+            column++;
+        }
+        // second row
+        column = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            fish = page*16 + i + 4;
+            if (fish_caught[fish] > 0)
+            {
+                // the fish has been caught, draw it
+                cout << "drawing fish " << fish + 1 << endl;
+                fishPics[fish].Draw(fishStartX + column*60, 60);
+            }
+            column++;
+        }
+        // third row
+        column = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            fish = page*16 + i + 8;
+            if (fish_caught[fish] > 0)
+            {
+                // the fish has been caught, draw it
+                cout << "drawing fish " << fish + 1 << endl;
+                fishPics[fish - 1].Draw(fishStartX + column*60, 120);
+            }
+            column++;
+        }
+        // fourth row
+        column = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            fish = page*16 + i + 12;
+            if (fish_caught[fish] > 0)
+            {
+                // the fish has been caught, draw it
+                cout << "drawing fish " << fish + 1 << endl;
+                fishPics[fish].Draw(fishStartX + column*60, 180);
+            }
+            column++;
+        }
+
         // sense button input
         while(!LCD.Touch(&x, &y)); // wait until the screen is touched
         if (y >= 208 && y<=223)
@@ -491,9 +557,6 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
                     page++;
             }
         }
-
-        // draw the page
-        silhouettes[page].Draw(0, 0);
 
         Sleep(.25); // debounce
     }    
