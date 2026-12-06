@@ -15,15 +15,19 @@ const int screenX = 320;
  */
 Backdrop::Backdrop() {
     foreground.Open("assets/landscapes/water.png");
+    foreground.Close();
     fx = 0;
     fWidth = 1024;
     midground.Open("assets/landscapes/trees.png");
+    midground.Close();
     mx = 0;
     mWidth = 1024;
     background.Open("assets/landscapes/mountains.png");
+    background.Close();
     bx = 0;
     bWidth = 1024;
     farBackground.Open("assets/landscapes/sky.png");
+    farBackground.Close();
     fbx = 0;
 }
 
