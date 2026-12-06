@@ -460,7 +460,16 @@ void openShop(int *bait_value, int *coins)
     }
 }
 
-// TODO: open fish log function
+/*
+ * Opens the fish log gui and displays fish caught. allows for browsing between pages
+ * @author A. Seiverth
+ * @param int []
+ *      Array of number of each fish caught
+ * @param int *
+ *      A pointer to the array of fish image objects
+ * @param int *
+ *      A pointer to the array of fish silhouettes image objects
+ */
 void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
 {
     int x, y;
