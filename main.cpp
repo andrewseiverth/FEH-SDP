@@ -11,19 +11,20 @@
 
 using namespace std;
 
-const int xCenter = 159, yCenter = 119, numChances = 60, numTiers = 8;
+const int xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
 //All fish arrays ordered from rarest to least rare
 const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
-const int fishAtTier[] = {18, 31, 40, 47, 52, 56, 59, 60};  //Minimum fish number to qualify for each corresponding tier above
+const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  //Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
-{"Bluefish", "Sea Bream", "Sunfish", "Bass", "Bluegill", "Panfish", "Greengill", "Treefish", "Perch", "Bass", "Perch", "Perch", "Perch", "Rock Bass", "Roach", "Roach", "Carp", "Common Rudd",
-    "Rudd", "Barbel", "Carp", "Mud Carp", "Shiner", "Mooneye", "Bream", "Herring", "Minnow", "Chub", "Grass Carp", "Steed", "Tench",
-    "Whitefish", "Shad", "Smelt", "Sardine", "Sucker Fish", "Trout", "Bass", "Brook Trout", "Pikehead",
-    "Pike", "Pike Fish", "Carp", "River Minnow", "Common Carp", "Goldfish", "Bigmouth",
-    "Gibel Carp", "Bass", "Drum", "Goldfish", "Buffalo Fish",
-    "Carpsucker", "Sunfish", "Flounder", "Red Snapper",
-    "Sturgeon", "Sturgeon", "Eel",
-    "Catfish"
+{
+    "Bluegill", "Pumpkinseed Sunfish", "Yellow Perch", "White Sucker", "Black Bullhead", "Creek Chub", "Brook Stickleback",
+    "Rock Bass", "Black Crappie", "White Crappie", "Brown Bullhead", "Common Carp", "Longnose Sucker", "Mountain Whitefish", "Lake Whitefish", "Cisco", "Largemouth Bass",
+    "Smallmouth Bass", "Rainbow Trout", "Brook Trout", "Brown Trout", "Kokanee Salmon", "Channel Catfish", "Northern Pike", "Walleye", "Sauger", "Freshwater Drum", "Goldeye", "Burbot",
+    "Westslope Cutthroat Trout", "Lake Trout", "Chinook Salmon", "Yellowstone Cutthroat Trout", "Bigmouth Buffalo", "Shorthead Redhorse", "Mottled Sculpin", "Trout-perch", "Rainbow Smelt", "Arctic Char", "Johnny Darter",
+    "Muskellunge", "Tiger Muskie", "Flathead Catfish", "Bull Trout", "Arctic Grayling", "Inconnu", "Bowfin", "Landlocked Atlantic Salmon", "Longnose Gar",
+    "Shovelnose Sturgeon", "Paddlefish", "Pallid Sturgeon", "White Sturgeon", "Lake Sturgeon", "Sea Lamprey", "American Eel",
+    "Golden Trout", "Tiger Trout", "Aurora Trout", "Alligator Gar", "Glacial Ghost Fish",
+    "Aurora-Glow Pike", "Golden Walleye", "Coelacanth"
 };
 
 // prototypes
@@ -317,7 +318,8 @@ int dispFish(int fishNum) {
     LCD.SetFontColor(WHITE);
     int rarityIndex = 0;
     
-    if (fishNum > 0) {
+    if (fishNum > 0) 
+    {
         FEHImage fishPic;
         string fishSprite = "assets/fish/" + to_string(fishNum) + ".png";
         fishPic.Open(fishSprite.c_str());
@@ -333,12 +335,14 @@ int dispFish(int fishNum) {
             rarityIndex++;
         }
 
-        fishPic.Draw(80, 76);
+        fishPic.Draw(89, 88);
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
         LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
-    } else {
+    } 
+    else 
+    {
         LCD.WriteAt("Nothing!", 183, 83);
         LCD.WriteAt("0.00", 205, 106);
         LCD.WriteAt("0.00", 205, 122);
