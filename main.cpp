@@ -96,8 +96,8 @@ int main(void)
          * pre game loop stuff, run once
          */
         //Make new character and background each run to start at the correct position
-        Character player = Character(xCenter, yCenter);
-        Backdrop scenery = Backdrop();
+        Character player(xCenter, yCenter);
+        Backdrop scenery;
         Sleep(.1); // debounce
         LCD.Clear();
 

@@ -38,8 +38,9 @@ simulator_libraries/
 
 # VS Code
 *.code_workspace
+.vscode/
 
 # Project specific
 game
-AllTimeStatistics
-CurrentStatistics
+AllTimeStatistics.txt
+CurrentStatistics.txt
