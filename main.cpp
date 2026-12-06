@@ -68,28 +68,29 @@ class Backdrop {
         const int fStep = 4, mStep = 2, bStep = 1;
 };
 // prototypes
-void darkenScreen(FEHImage darken);
 void move(Backdrop *, Character *, int *);
 int fish();
 int dispFish(int);
 void refresh(Backdrop *, Character *, MenuBar *);
-
+void darkenScreen();
+void openShop(int *bait_value, int *coins);
 
 int main(void)
 {
     // run once
     // load assets
-    Menu mainMenu;
+    Menu mainMenu; // load main menu
 
-    FEHImage dark;
-    dark.Open("assets/darken.png");
-    dark.Close();
-
-    MenuBar menubar;
+    MenuBar menubar; // load menubar
 
     bool isCasting = false;
     int fishNum, x, y;
 
+    // variables for shop implementation, merge with fishing values
+    int bait_value = 0;
+    int coins = 100000; // test value
+    
+    // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
     {
         /*
@@ -173,6 +174,16 @@ int main(void)
             } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
                 move(&scenery, &player, &currentStats[3]);
             }
+            LCD.Clear();
+
+            // draw stuff to screen
+            Scenery.Draw();
+            menubar.draw();
+            player.Draw();
+            LCD.Update();
+            Sleep(.01);
+
+            move(&Scenery, &player);
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
@@ -214,7 +225,7 @@ int main(void)
             {
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 // open fish log
-                darkenScreen(dark);
+                darkenScreen();
 
                 // wait until closed (probably in individual function)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
@@ -240,6 +251,12 @@ int main(void)
                 mainMenu.showStats();
 
                 startTime = time(NULL); //Restart start time
+                // open stats
+                darkenScreen();
+
+                // wait until closed (probably in individual function)
+                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+                Sleep(.1); // debounce
             }
             else if (buttonClicked == 5) //Open Shop
             {
@@ -250,6 +267,9 @@ int main(void)
                 while(!LCD.Touch(&x, &y)); // wait until the screen is touched
                 Sleep(.1); // debounce
                 startTime = time(NULL); //Restart start time
+                // open shop
+                darkenScreen();
+                openShop(&bait_value, &coins);
             }
         }
     }
@@ -258,10 +278,16 @@ int main(void)
     return 0;
 }
 
-// darkens the screen
-void darkenScreen(FEHImage darken)
+/**
+ * Darkens the screen
+ * @author A. Seiverth
+ */
+void darkenScreen()
 {
-    darken.Draw(0, 0);
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
+    dark.Draw(0, 0);
     Sleep(.1); // debounce
 }
 
@@ -371,6 +397,85 @@ int dispFish(int fishNum) {
 }
 
 //Construct Character at the given coordinate with all images
+ * Opens the shop gui and completes purchases
+ * @author A. Seiverth
+ * @param int *
+ *      A pointer to the int containing the value of the bait factor
+ * @param int *
+ *      A pointer to the int containing the coin wallet of the player
+ */
+void openShop(int *bait_value, int *coins)
+{
+    const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
+    const int bait_price[] = {0, 500, 5000, 50000};
+    int level; // what difficulty level (or really stage of the shop the user is at)
+    int to_buy; // temp var
+
+    // load shop gui
+    FEHImage gui[4];
+    string file_name;
+    for (int i = 0; i<4; i++)
+    {
+        file_name = "assets/shop/gui" + to_string(i+1) + ".png";
+        gui[i].Open(file_name.c_str());
+        gui[i].Close();
+    }
+    int width = 200;
+    int height = 200;
+
+    while(true)
+    {
+        // determine what fishing difficulty level/stage of the shop the user is at
+        for (int i = 0; i < 4; i++)
+        {
+            if (*bait_value == bait_values[i])
+            {
+                level = i;
+                break;
+            }
+        }
+        int guiStartX = xCenter - width/2;
+        int guiStartY = yCenter - height/2;
+        gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
+        LCD.SetFontScale(.5);
+        LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
+        LCD.SetFontScale(1);
+
+        // wait until closed (probably in individual function)
+        int x, y;
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched and determine where it is touched
+        if (x >= guiStartX + 133 && x <= guiStartX + 176)
+        {
+            if (y >= guiStartY + 68 && y <= guiStartY + 91) // uncommon bait
+                to_buy = 1;
+            else if (y >= guiStartY + 104 && y <= guiStartY + 127) // rare bait
+               to_buy = 2;
+            else if (y >= guiStartY + 141 && y <= guiStartY + 164) // master bait
+                to_buy = 3;
+            else // if none of the buttons clicked, skip the purchase logic
+                continue;
+
+            // make sure it isn't unlocked, then do purchase
+            if (level <= to_buy - 1)
+            {
+                if (*coins >= bait_price[to_buy])
+                {
+                    // buy
+                    *coins -= bait_price[to_buy];
+                    *bait_value = bait_values[to_buy];
+                }
+                else
+                {
+                    // not enough coins
+                }
+            } 
+        }
+        // close shop
+        else if (x >= guiStartX + 61 && x <= guiStartX + 135 && y >= guiStartY + 179 && y <= guiStartY + 192)
+            break;
+    }
+}
+
 Character::Character(int x, int y) {
     // open images
     sprite[0].Open("assets/fisherman/forward/row/1.png");
