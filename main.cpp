@@ -68,6 +68,7 @@ int main(void)
 
     FEHSound soundtrack("assets/soundtrack.wav");
     FEHSound rowSound("assets/row.wav");
+    FEHSound castSound("assets/cast.wav");
     int rowSoundStartTime = 0;
 
     bool isCasting = false;
@@ -139,6 +140,7 @@ int main(void)
 
             if (Keyboard.isPressed(KEY_C)) {
                 isCasting = true;
+                castSound.play();
             }
             if (isCasting) {
                 //Set the sprite to the first fishing image in the correct direction
