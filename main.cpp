@@ -3,6 +3,7 @@
 #include <FEHImages.h>
 #include <FEHKeyboard.h>
 #include <FEHRandom.h>
+#include <FEHSound.h>
 #include <Menu.h>
 #include <MenuBar.h>
 #include <Character.h>
@@ -15,7 +16,7 @@ using namespace std;
 
 const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
 // All fish arrays ordered from least rare to rarest
-const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
+const string fishRarity[] = {"Common", "Mid", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  // Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
 {
@@ -28,6 +29,7 @@ const string fishNames[] =
     "Golden Trout", "Tiger Trout", "Aurora Trout", "Alligator Gar", "Glacial Ghost Fish",
     "Aurora-Glow Pike", "Golden Walleye", "Coelacanth"
 };
+const int soundtrackRunningTime = 89; // secs
 
 // prototypes
 void move(Backdrop *, Character *, int *);
@@ -63,6 +65,8 @@ int main(void)
         silhouettes[i].Open(to_open.c_str());
         silhouettes[i].Close();
     }
+
+    FEHSound soundtrack("assets/soundtrack.wav");
 
     bool isCasting = false;
     int fishNum, x, y;
@@ -108,14 +112,18 @@ int main(void)
         }
         readAllStats.close();
         readCurrentStats.close();
+
+        // currentStats[1] = 100000; // TEST VALUE
         
         // TODO: check for save file. if exists, ask user if they want to play from it
 
         // TODO: intro cut scene?????
 
         // TODO: start soundtrack
+        soundtrack.restart();
+        int musicStartTime = time(NULL); // start timer for soundtrack
 
-        // start timer (for stats, soundtrack)
+        // start timer for stats
         int startTime = time(NULL);
 
         /**
@@ -258,11 +266,17 @@ int main(void)
             }
 
             // TODO: check if enough time has elapsed so that music needs to be played again from the start
+            if (time(NULL) - musicStartTime > soundtrackRunningTime)
+            {
+                soundtrack.play();
+                musicStartTime = time(NULL);
+            }
 
             // TODO: check if the player beat the game???
 
             Sleep(.02); // delay
         }
+        soundtrack.pause();
     }
     
     // close files and do stuff before game closes
