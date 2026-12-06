@@ -12,7 +12,7 @@
 using namespace std;
 
 const int xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
-//All fish arrays ordered from rarest to least rare
+//All fish arrays ordered from least rare to rarest
 const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  //Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
@@ -30,7 +30,7 @@ const string fishNames[] =
 // prototypes
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value);
-int dispFish(int);
+int dispFish(int, FEHImage[]);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen();
 void openShop(int *bait_value, int *coins);
@@ -42,6 +42,15 @@ int main(void)
     Menu mainMenu; // load main menu
 
     MenuBar menubar; // load menubar
+
+    // load fishes
+    FEHImage fishPic[numChances];
+    for (int i = 0; i < numChances; i++)
+    {
+        string fishSprite = "assets/fish/" + to_string(i+1) + ".png";
+        fishPic[i].Open(fishSprite.c_str());
+        fishPic[i].Close();
+    }
 
     bool isCasting = false;
     int fishNum, x, y;
@@ -60,6 +69,7 @@ int main(void)
         LCD.Clear();
 
         int bait_value = 0; // reset bait value to zero
+        int fish_caught[64] = {0};
 
         // Reset current stats for new run
         ofstream writeCurrentStats;
@@ -86,6 +96,13 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
         
+        // TODO: check for save file. if exists, ask user if they want to play from it
+
+        // TODO: intro cut scene?????
+
+        // TODO: start soundtrack
+
+        // start timer (for stats, soundtrack)
         int startTime = time(NULL);
 
         /**
@@ -101,16 +118,15 @@ int main(void)
                 isCasting = true;
             }
             if (isCasting) {
+                // TODO: pause soundtrack while fishing???
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
-                fishNum = fish(bait_value);
-
-                /*
-                 * KEEP TRACK OF FISH FOR LOG
-                 */
+                fishNum = fish(bait_value); // start fishing
+                fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG        
 
                 //Run this six times to go through all 6 images of the hook animation (first is already drawn)
+                // TODO: satisfying catch sound effect
                 for (int i = 2; i <= 6; i++) {
                     player.nextImageFish();
                     refresh(&scenery, &player, &menubar);
@@ -121,7 +137,7 @@ int main(void)
                 if (fishNum > 0) {
                     currentStats[0]++;
                 }
-                int coins = dispFish(fishNum);
+                int coins = dispFish(fishNum, fishPic);
                 if (coins > 0) {
                     //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
                     coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
@@ -227,6 +243,10 @@ int main(void)
                 startTime = time(NULL); //Restart start time
             }
 
+            // TODO: check if enough time has elapsed so that music needs to be played again from the start
+
+            // TODO: check if the player beat the game???
+
             Sleep(.02); // delay
         }
     }
@@ -301,7 +321,7 @@ int fish (int bait_level) {
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
-        Sleep(0.05);
+        Sleep(0.15);
     }
     return fishNum;
 }
@@ -309,7 +329,7 @@ int fish (int bait_level) {
 /**
  * Display the "You caught a fish message"
  */
-int dispFish(int fishNum) {
+int dispFish(int fishNum, FEHImage *fishPic) {
     FEHImage message;
     int trash, maxNum = 32767;
     message.Open("assets/DisplayMessage.png");
@@ -319,11 +339,7 @@ int dispFish(int fishNum) {
     int rarityIndex = 0;
     
     if (fishNum > 0) 
-    {
-        FEHImage fishPic;
-        string fishSprite = "assets/fish/" + to_string(fishNum) + ".png";
-        fishPic.Open(fishSprite.c_str());
-        
+    {   
         //Convert floats of length and weight to only have 3 digits and a decimal point
         //Length: [10, 45]      Weight: [1.5, 15]
         string length = to_string(Random.RandInt()/(maxNum/35.0) + 10), weight = to_string(Random.RandInt()/(maxNum/13.5) + 1.5);
@@ -335,7 +351,7 @@ int dispFish(int fishNum) {
             rarityIndex++;
         }
 
-        fishPic.Draw(89, 88);
+        fishPic[fishNum - 1].Draw(89, 88);
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
@@ -434,3 +450,5 @@ void openShop(int *bait_value, int *coins)
             break;
     }
 }
+
+// TODO: open fish log function
