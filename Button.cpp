@@ -17,6 +17,7 @@ const int screenX = 320, screenY = 240;
  */
 Button::Button() {
     buttonPic.Open("assets/button.png");
+    buttonPic.Close();
     radius = 21/2.0;
     newX();
     newY();
@@ -70,12 +71,4 @@ bool Button::fishGame() {
     newX();
     newY();
     return success;
-}
-
-/**
- * Close the button's image
- * @author P.Duncan
- */
-void Button::close() {
-    buttonPic.Close();
 }

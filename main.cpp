@@ -263,7 +263,6 @@ int main(void)
 
             Sleep(.02); // delay
         }
-        catchButton.close();
     }
     
     // close files and do stuff before game closes

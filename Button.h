@@ -30,7 +30,6 @@ class Button {
         void newY();
         void Draw();
         bool fishGame();
-        void close();
     private:
         FEHImage buttonPic;
         int xPosition, yPosition;
