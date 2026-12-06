@@ -131,27 +131,23 @@ int main(void)
                 isCasting = true;
             }
             if (isCasting) {
-                // TODO: pause soundtrack while fishing???
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
                 darkenScreen();
                 fishNum = -1;
                 if (catchButton.fishGame()) {
-                    fishNum = fish(bait_value); // start fishing
+                    fishNum = fish(bait_value);
                 }
-                fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG        
+                fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
                 Sleep(0.1);
                 //Run this six times to go through all 6 images of the hook animation (first is already drawn)
-                // TODO: satisfying catch sound effect
                 for (int i = 2; i <= 6; i++) {
                     player.nextImageFish();
                     refresh(&scenery, &player, &menubar);
                     Sleep(0.05);
                 }
-                Sleep(.5); // slow down game play
-                darkenScreen();
                 if (fishNum > 0) {
                     currentStats[0]++;
                 }
@@ -204,9 +200,6 @@ int main(void)
                 writeCurrentStats.close();
                 //Save------------------------------------
 
-                // close files and do stuff before round ends
-                scenery.closeImages();
-                player.closeSprite();
                 break;
             }
             else if (buttonClicked == 2) //Save button clicked, update current stats
