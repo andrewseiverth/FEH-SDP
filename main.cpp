@@ -12,9 +12,9 @@
 using namespace std;
 
 const int xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
-//All fish arrays ordered from least rare to rarest
+// All fish arrays ordered from least rare to rarest
 const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
-const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  //Minimum fish number to qualify for each corresponding tier above
+const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  // Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
 {
     "Bluegill", "Pumpkinseed Sunfish", "Yellow Perch", "White Sucker", "Black Bullhead", "Creek Chub", "Brook Stickleback",
@@ -34,6 +34,7 @@ int dispFish(int, FEHImage[]);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen();
 void openShop(int *bait_value, int *coins);
+void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes);
 
 int main(void)
 {
@@ -44,12 +45,21 @@ int main(void)
     MenuBar menubar; // load menubar
 
     // load fishes
-    FEHImage fishPic[numChances];
+    FEHImage fishPics[numChances];
     for (int i = 0; i < numChances; i++)
     {
         string fishSprite = "assets/fish/" + to_string(i+1) + ".png";
-        fishPic[i].Open(fishSprite.c_str());
-        fishPic[i].Close();
+        fishPics[i].Open(fishSprite.c_str());
+        fishPics[i].Close();
+    }
+
+    // load silhouettes
+    FEHImage silhouettes[4]; // four pages of silhouettes 4x4
+    for (int i = 0; i < 4; i++)
+    {
+        string to_open = "assets/fish/silhouette_sheet_" + to_string(i+1) + ".png";
+        silhouettes[i].Open(to_open.c_str());
+        silhouettes[i].Close();
     }
 
     bool isCasting = false;
@@ -137,7 +147,7 @@ int main(void)
                 if (fishNum > 0) {
                     currentStats[0]++;
                 }
-                int coins = dispFish(fishNum, fishPic);
+                int coins = dispFish(fishNum, fishPics);
                 if (coins > 0) {
                     //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
                     coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
@@ -208,9 +218,8 @@ int main(void)
                 // open fish log
                 darkenScreen();
 
-                // wait until closed (probably in individual function)
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
+                openFishLog(fish_caught, fishPics, silhouettes);
+
                 startTime = time(NULL); //Restart start time
             }
             else if (buttonClicked == 4) //Display Stats
@@ -329,7 +338,7 @@ int fish (int bait_level) {
 /**
  * Display the "You caught a fish message"
  */
-int dispFish(int fishNum, FEHImage *fishPic) {
+int dispFish(int fishNum, FEHImage *fishPics) {
     FEHImage message;
     int trash, maxNum = 32767;
     message.Open("assets/DisplayMessage.png");
@@ -351,7 +360,7 @@ int dispFish(int fishNum, FEHImage *fishPic) {
             rarityIndex++;
         }
 
-        fishPic[fishNum - 1].Draw(89, 88);
+        fishPics[fishNum - 1].Draw(89, 88);
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
@@ -452,3 +461,40 @@ void openShop(int *bait_value, int *coins)
 }
 
 // TODO: open fish log function
+void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
+{
+    int x, y;
+    int page = 0;
+
+    // draw the first page
+    silhouettes[page].Draw(0, 0);
+
+    // run the fish log until quit
+    while(true)
+    {
+        // sense button input
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+        if (y >= 208 && y<=223)
+        {
+            if (x >= 5 && x <= 34) // left button
+            {
+                if (page == 0)
+                    break;
+                else
+                    page--;
+            }
+            else if (x >= 285 && x <= 314) // right button
+            {
+                if (page == 3)
+                    break;
+                else
+                    page++;
+            }
+        }
+
+        // draw the page
+        silhouettes[page].Draw(0, 0);
+
+        Sleep(.25); // debounce
+    }    
+}
