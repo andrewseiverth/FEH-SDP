@@ -5,8 +5,10 @@
 #include <FEHRandom.h>
 #include <Menu.h>
 #include <MenuBar.h>
+#include <Character.h>
+#include <Backdrop.h>
+#include <Button.h>
 #include <time.h>
-#include <Math.h>
 
 using namespace std;
 
@@ -25,63 +27,6 @@ const string fishNames[] =
     "Catfish"
 };
 
-class Character {
-    public:
-        Character(int, int);
-        void moveRight();
-        void moveLeft();
-        void nextImageRight();
-        void nextImageLeft();
-        void nextImageFish();
-        bool canMoveRight();
-        bool canMoveLeft();
-        bool isCentered();
-        void Draw();
-        void closeSprite();
-
-    private:
-        FEHImage sprite[20];
-        float imageIndex;
-        int width, height;
-        int xPosition, yPosition;
-        int stepSize = 4;
-};
-
-class Backdrop {
-    public:
-        Backdrop();
-        void moveRight();
-        void moveLeft();
-        bool canMoveRight();
-        bool canMoveLeft();
-        void Draw();
-        void closeImages();
-    private:
-        FEHImage foreground;
-        int fx, fWidth;
-        FEHImage midground;
-        int mx, mWidth;
-        FEHImage background;
-        int bx, bWidth;
-        FEHImage farBackground;
-        int fbx, fbWidth;
-
-        const int fStep = 4, mStep = 2, bStep = 1;
-};
-
-class Button {
-    public:
-        Button();
-        void newX();
-        void newY();
-        void Draw();
-        bool fishGame();
-        void close();
-    private:
-        FEHImage buttonPic;
-        int xPosition, yPosition;
-        float radius;
-};
 // prototypes
 void darkenScreen(FEHImage darken);
 void move(Backdrop *, Character *, int *);
@@ -168,7 +113,7 @@ int main(void)
                 for (int i = 2; i <= 6; i++) {
                     player.nextImageFish();
                     refresh(&scenery, &player, &menubar);
-                    Sleep(0.01);
+                    Sleep(0.05);
                 }
                 if (fishNum > 0) {
                     currentStats[0]++;
@@ -390,200 +335,4 @@ int dispFish(int fishNum) {
     LCD.Update();
     while (!LCD.Touch(&trash, &trash)) {}
     return rarityIndex;
-}
-
-//Construct Character at the given coordinate with all images
-Character::Character(int x, int y) {
-    sprite[0].Open("assets/fisherman/forward/row/1.png");
-    sprite[1].Open("assets/fisherman/forward/row/2.png");
-    sprite[2].Open("assets/fisherman/forward/row/3.png");
-    sprite[3].Open("assets/fisherman/forward/row/4.png");
-
-    sprite[4].Open("assets/fisherman/reverse/row/1.png");
-    sprite[5].Open("assets/fisherman/reverse/row/2.png");
-    sprite[6].Open("assets/fisherman/reverse/row/3.png");
-    sprite[7].Open("assets/fisherman/reverse/row/4.png");
-
-    sprite[8].Open("assets/fisherman/forward/hook/1.png");
-    sprite[9].Open("assets/fisherman/forward/hook/2.png");
-    sprite[10].Open("assets/fisherman/forward/hook/3.png");
-    sprite[11].Open("assets/fisherman/forward/hook/4.png");
-    sprite[12].Open("assets/fisherman/forward/hook/5.png");
-    sprite[13].Open("assets/fisherman/forward/hook/6.png");
-
-    sprite[14].Open("assets/fisherman/reverse/hook/1.png");
-    sprite[15].Open("assets/fisherman/reverse/hook/2.png");
-    sprite[16].Open("assets/fisherman/reverse/hook/3.png");
-    sprite[17].Open("assets/fisherman/reverse/hook/4.png");
-    sprite[18].Open("assets/fisherman/reverse/hook/5.png");
-    sprite[19].Open("assets/fisherman/reverse/hook/6.png");
-
-    imageIndex = 0;
-    xPosition = x;
-    yPosition = y;
-    width = 48;
-    height = 48;
-}
-
-//Draw the character at its current sprite image at its current position
-void Character::Draw() {
-    sprite[(int)imageIndex].Draw(xPosition, yPosition);
-}
-
-//Close all images that make up the character
-void Character::closeSprite() {
-    for (FEHImage image : sprite) {
-        image.Close();
-    }
-}
-
-void Character::moveRight() {
-    xPosition += stepSize;
-}
-void Character::moveLeft() {
-    xPosition -= stepSize;
-}
-bool Character::canMoveRight() {
-    return xPosition + width + stepSize <= screenX;
-}
-bool Character::canMoveLeft() {
-    return xPosition - stepSize >= 0;
-}
-bool Character::isCentered() {
-    return xPosition == xCenter;
-}
-//Cycle through images
-void Character::nextImageRight() {
-    if (imageIndex <= 2) {
-       imageIndex += 0.5;
-    } else {
-        imageIndex = 0;
-    }
-}
-void Character::nextImageLeft() {
-    if (4 <= imageIndex && imageIndex <= 6) {
-       imageIndex += 0.5;
-    } else {
-        imageIndex = 4;
-    }
-}
-void Character::nextImageFish() {
-    //If the character was in right position or at the end of right fishing cycle
-    if (imageIndex <= 3) {
-        imageIndex = 8;
-    //If the character was in left position or at the end of left fishing cycle
-    } else if ((4 <= imageIndex && imageIndex <= 7)) {
-        imageIndex = 14;
-    //If character is already in fishing cycle, keep going through cycle
-    } else if (imageIndex != 13 && imageIndex != 19) {
-        imageIndex++;
-    //If character is at end of either fishing cycle, return them to rowing in that direction
-    } else if (imageIndex == 13) {
-        imageIndex = 0;
-    } else if (imageIndex == 19) {
-        imageIndex = 4;
-    }
-}
-
-Backdrop::Backdrop() {
-    foreground.Open("assets/landscapes/water.png");
-    fx = 0;
-    fWidth = 1024;
-    midground.Open("assets/landscapes/trees.png");
-    mx = 0;
-    mWidth = 1024;
-    background.Open("assets/landscapes/mountains.png");
-    bx = 0;
-    bWidth = 1024;
-    farBackground.Open("assets/landscapes/sky.png");
-    fbx = 0;
-    fbWidth = 1024;
-}
-
-void Backdrop::moveRight() {
-    fx -= fStep;
-    mx -= mStep;
-    bx -= bStep;
-}
-
-void Backdrop::moveLeft() {
-    fx += fStep;
-    mx += mStep;
-    bx += bStep;
-}
-
-bool Backdrop::canMoveRight() {
-    bool result = false;
-    if (fx + fWidth > screenX + fStep) {
-        if (mx + mWidth > screenX + mStep) {
-            if (bx + bWidth > screenX -bStep) {
-                result = true;
-            }
-        }
-    }
-    return result;
-}
-
-bool Backdrop::canMoveLeft() {
-    bool result = false;
-    if (fx + fStep < 0) {
-        if (mx + mStep < 0) {
-            if (bx + bStep < 0) {
-                result = true;
-            }
-        }
-    }
-    return result;
-}
-
-void Backdrop::Draw() {
-    farBackground.Draw(fbx, 0);
-    background.Draw(bx, 0);
-    midground.Draw(mx, 0);
-    foreground.Draw(fx, 0);
-}
-
-void Backdrop::closeImages() {
-    foreground.Close();
-    midground.Close();
-    background.Close();
-    farBackground.Close();
-}
-
-Button::Button() {
-    buttonPic.Open("assets/button.png");
-    radius = 21/2.0;
-    newX();
-    newY();
-}
-void Button::newX() {
-    xPosition = Random.RandInt()*(screenX-2*radius)/32767.0;
-}
-void Button::newY() {
-    yPosition = Random.RandInt()*(screenY-2*radius)/32767.0;
-}
-void Button::Draw() {
-    buttonPic.Draw(xPosition, yPosition);
-}
-bool Button::fishGame() {
-    bool success = false;
-    int x, y;
-    Draw();
-    LCD.Update();
-    int timeButtonStarts = time(NULL);
-    //Wait until either 2 seconds have passed, or the user clicks the button
-    while (time(NULL)-timeButtonStarts < 2 && !success) {
-        if (LCD.Touch(&x, &y)) {
-            if (pow(x-(xPosition+radius), 2) + pow(y-(yPosition+radius), 2) <= pow(radius, 2)) {
-                success = true;
-            }
-        }
-    }
-    //Reset for next fishing
-    newX();
-    newY();
-    return success;
-}
-void Button::close() {
-    buttonPic.Close();
 }
