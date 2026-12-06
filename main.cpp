@@ -90,16 +90,14 @@ int main(void)
     bool isCasting = false;
     int fishNum, x, y;
 
-    // Make new character and background each run to start at the correct position
-    // moved outside of loop for now
-    Character player(xCenter, yCenter);
-    Backdrop scenery;
-
     while(mainMenu.run())
     {
         /*
          * pre game loop stuff, run once
          */
+        // Make new character and background each run to start at the correct position
+        Character player(xCenter, yCenter);
+        Backdrop scenery;
         Sleep(.1); // debounce
         LCD.Clear();
 
@@ -257,8 +255,6 @@ int main(void)
     }
     
     // close files and do stuff before game closes
-    scenery.closeImages();
-    player.closeSprite();
     return 0;
 }
 
@@ -376,6 +372,7 @@ int dispFish(int fishNum) {
 
 //Construct Character at the given coordinate with all images
 Character::Character(int x, int y) {
+    // open images
     sprite[0].Open("assets/fisherman/forward/row/1.png");
     sprite[1].Open("assets/fisherman/forward/row/2.png");
     sprite[2].Open("assets/fisherman/forward/row/3.png");
@@ -399,6 +396,12 @@ Character::Character(int x, int y) {
     sprite[17].Open("assets/fisherman/reverse/hook/4.png");
     sprite[18].Open("assets/fisherman/reverse/hook/5.png");
     sprite[19].Open("assets/fisherman/reverse/hook/6.png");
+
+    // close images after loaded into memory
+    for (int i = 0; i<=19; i++)
+    {
+        sprite[i].Close();
+    }
 
     imageIndex = 0;
     xPosition = x;
@@ -469,15 +472,19 @@ void Character::nextImageFish() {
 
 Backdrop::Backdrop() {
     foreground.Open("assets/landscapes/water.png");
+    foreground.Close();
     fx = 0;
     fWidth = 1024;
     midground.Open("assets/landscapes/trees.png");
+    midground.Close();
     mx = 0;
     mWidth = 1024;
     background.Open("assets/landscapes/mountains.png");
+    background.Close();
     bx = 0;
     bWidth = 1024;
     farBackground.Open("assets/landscapes/sky.png");
+    farBackground.Close();
     fbx = 0;
     fbWidth = 1024;
 }
