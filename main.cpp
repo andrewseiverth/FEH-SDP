@@ -28,7 +28,7 @@ const string fishNames[] =
 
 // prototypes
 void move(Backdrop *, Character *, int *);
-int fish();
+int fish(int bait_value);
 int dispFish(int);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen();
@@ -44,8 +44,6 @@ int main(void)
 
     bool isCasting = false;
     int fishNum, x, y;
-
-    int bait_value = 0;
     
     // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
@@ -59,6 +57,8 @@ int main(void)
         Backdrop scenery;
         Sleep(.1); // debounce
         LCD.Clear();
+
+        int bait_value = 0; // reset bait value to zero
 
         // Reset current stats for new run
         ofstream writeCurrentStats;
@@ -103,7 +103,7 @@ int main(void)
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
-                fishNum = fish();
+                fishNum = fish(bait_value);
 
                 /*
                  * KEEP TRACK OF FISH FOR LOG
@@ -291,12 +291,12 @@ void move(Backdrop *background, Character *player, int *distance) {
 /**
  * Go fishing and wait until a fish is caught. 
  */
-int fish () {
+int fish (int bait_level) {
     int randNum, maxNum = 32767, fishNum = -1;
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
@@ -319,10 +319,9 @@ int dispFish(int fishNum) {
     
     if (fishNum > 0) {
         FEHImage fishPic;
-        string fishSprite = "assets/fish/Pixel River Fish/Content/fish_" + to_string(fishNum) + ".png";
+        string fishSprite = "assets/fish/" + to_string(fishNum) + ".png";
         fishPic.Open(fishSprite.c_str());
         
-
         //Convert floats of length and weight to only have 3 digits and a decimal point
         //Length: [10, 45]      Weight: [1.5, 15]
         string length = to_string(Random.RandInt()/(maxNum/35.0) + 10), weight = to_string(Random.RandInt()/(maxNum/13.5) + 1.5);
@@ -334,7 +333,7 @@ int dispFish(int fishNum) {
             rarityIndex++;
         }
 
-        fishPic.Draw(35, 67);
+        fishPic.Draw(80, 76);
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
