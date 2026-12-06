@@ -49,8 +49,58 @@ bool Menu::run()
     FEHSound backgroundMusic("assets/menu/music.wav");
     backgroundMusic.play();
 
+    int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
+    int currentStats[4]; //fishCaught, coins, timeTaken, distance
+    ifstream readAllStats, readCurrentStats;
+    readAllStats.open("AllTimeStatistics.txt");
+    readCurrentStats.open("CurrentStatistics.txt");
+    //Get the values from the stats files and store them in the arrays
+    for (int i = 0; i < 6; i++) {
+        readAllStats >> allTimeStats[i];
+    }
+    for (int i = 0; i < 4; i++) {
+        readCurrentStats >> currentStats[i];
+    }
+    readAllStats.close();
+    readCurrentStats.close();
+
+    allTimeStats[0] += currentStats[0];
+    allTimeStats[1] += currentStats[1];
+
+    if (allTimeStats[3] > -1) {
+        allTimeStats[2] = (allTimeStats[2]*(allTimeStats[3]) + currentStats[2])/(allTimeStats[3]+1);
+    }
+
+    allTimeStats[3]++;
+    if (currentStats[3] > allTimeStats[4]) {
+        allTimeStats[4] = currentStats[3];
+    }
+    if (currentStats[3] < allTimeStats[5] || allTimeStats[5] == 0) {
+        allTimeStats[5] = currentStats[3];
+    }
+
+    cout << "\nNew All Stats:\n";
+    for (int stat : allTimeStats) {
+        cout << stat << "\n";
+    }
+
+    ofstream writeAllTimeStats, writeCurrentStats;
+    writeAllTimeStats.open("AllTimeStatistics.txt");
+    writeCurrentStats.open("CurrentStatistics.txt");
+    for (int stat : allTimeStats) {
+        writeAllTimeStats << stat << "\n";
+    }
+    for (int stat : currentStats) {
+        writeCurrentStats << 0 << "\n";
+    }
+    writeCurrentStats.close();
+    writeAllTimeStats.close();
+
     while(1) // keep redrawing menu until exit out
     {
+        LCD.SetBackgroundColor(BLACK);
+        LCD.SetFontColor(WHITE);
+        LCD.SetFontScale(1.0);
         showMain(); // show 
         buttonPressed = senseInput(); // wait for a button to be pressed
         interactSound.play(); // play little sound effect after button is pressed
@@ -77,9 +127,8 @@ bool Menu::run()
             // credits menu
             showCredits();
         }
-        else if (buttonPressed == 5)
+        else if (buttonPressed == 5) // quit game. Update All Time Stats using Current Stats
         {
-            // quit game
             return false;
         }
 
@@ -147,27 +196,53 @@ int Menu::senseInput()
 
 /**
  * Shows the statistics menu
- * @author A. Seiverth
+ * @author P. Duncan
  */
 void Menu::showStats(void)
 {
-    // dummy stat values
-    int fish_temp = 12;
-    int coins_temp = 112;
-    int distance_temp = 1200;
+    //Statistics - time in seconds, distance in meters
+    int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
+    int currentStats[4]; //fishCaught, coins, timeTaken, distance
+    
+    //Starting coordinate to print stat value, and how far down to change
+    int x = 200, y = 50, dy = 14;
 
-    LCD.Clear();
-    LCD.Write("Statistics\n");
-    LCD.SetFontScale(.5);
+    //Get the values from the stats files and store them in the arrays
+    ifstream readAllStats, readCurrentStats;
+    readAllStats.open("AllTimeStatistics.txt");
+    readCurrentStats.open("CurrentStatistics.txt");
+    for (int i = 0; i < 6; i++) {
+        readAllStats >> allTimeStats[i];
+    }
+    for (int i = 0; i < 4; i++) {
+        readCurrentStats >> currentStats[i];
+    }
 
-    LCD.Write("\nFish Caught: ");
-    LCD.Write(fish_temp);
-    LCD.Write("\nCoins Collected: ");
-    LCD.Write(coins_temp);
-    LCD.Write("\nDistance Traveled: ");
-    LCD.WriteLine(distance_temp);
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor(BLACK);
+    FEHImage StatsBackground;
+    //Open the Statistics Background on which to print the stats from arrays
+    StatsBackground.Open("assets/Statistics.png");
+    StatsBackground.Draw(0, 0);
 
-    backButton();
+    for (int i = 0; i < 6; i++) {
+        LCD.WriteAt(allTimeStats[i], x, y);
+        y += dy;
+        LCD.Update();
+    }
+
+    y = 156;
+
+    for (int i = 0; i < 4; i++) {
+        LCD.WriteAt(currentStats[i], x, y);
+        y += dy;
+        LCD.Update();
+    }
+
+    backStatsButton();
+    readAllStats.close();
+    readCurrentStats.close();
+    StatsBackground.Close();
 }
 
 /**
@@ -177,6 +252,7 @@ void Menu::showStats(void)
 void Menu::showInstructions(void)
 {
     LCD.Clear();
+    LCD.SetFontColor(WHITE);
     LCD.WriteLine("Controls");
 
     LCD.SetFontScale(.5);
@@ -186,6 +262,7 @@ void Menu::showInstructions(void)
     LCD.WriteLine("WASD or arrow keys to move");
     LCD.WriteLine("C to cast your rod");
     LCD.WriteLine("E to interact with shop/items");
+    LCD.WriteLine("Click the menu icon to quit the current run and return to menu");
 
     backButton();
 }
@@ -197,6 +274,7 @@ void Menu::showInstructions(void)
 void Menu::showCredits(void)
 {
     LCD.Clear();
+    LCD.SetFontColor(WHITE);
     LCD.WriteLine("Credits");
 
     LCD.SetFontScale(.5);
@@ -224,11 +302,39 @@ void Menu::backButton(void)
     int x, y;
     while (1) // keep sensing clicks until correct is found 
     {
-        while(!(LCD.Touch(&x, &y))); // wait until the screen is touched
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
         if (x >= 10 && x<= 90 && y >= 210 && y <= 230)
         {
             // button was clicked
             cout << "Button was clicked!" << endl;
+            while(LCD.Touch(&x, &y)) {};
+            break;
+        }
+    }
+
+    interactSound.play();
+}
+
+/**
+ * Creates a back button that can be used to return to the main menu
+ * @author P. Duncan
+ */
+void Menu::backStatsButton(void)
+{
+    //Back button is approx 80x20 rectangle with top left corner (xCenter-40, 215)
+    
+    // wait until back button is clicked
+    cout << "Waiting for back button press" << endl;
+    int x, y;
+    while (1) // keep sensing clicks until correct is found 
+    {
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched
+        if (x >= xCenter-40 && x<= xCenter+40 && y >= 215 && y <= 235)
+        {
+            // button was clicked
+            cout << "Button was clicked!" << endl;
+            //Wait until button is let go of (so that quit doesn't automatically get hit)
+            while(LCD.Touch(&x, &y)) {};
             break;
         }
     }
