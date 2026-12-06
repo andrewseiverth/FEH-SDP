@@ -1,5 +1,19 @@
+/**
+ * Class to handle the playable character
+ * @author P. Duncan
+ */
+
 #include <Character.h>
 
+/**
+ * Constructor Function
+ * Initializes the character, loads the images, sets its position to (x, y)
+ * @param x
+ *      The x-coordinate where the Character is to start
+ * @param y
+ *      The y-coordinate where the Character is to start
+ * @author P.Duncan
+ */
 Character::Character(int x, int y) {
     // open images
     sprite[0].Open("assets/fisherman/forward/row/1.png");
@@ -39,34 +53,61 @@ Character::Character(int x, int y) {
     height = 40;
 }
 
-// Draw the character at its current sprite image at its current position
+/**
+ * Draws the character at its current frame and position
+ * @author P.Duncan
+ */
 void Character::Draw() {
     sprite[(int)imageIndex].Draw(xPosition, yPosition);
 }
 
-// Close all images that make up the character
-void Character::closeSprite() {
-    for (FEHImage image : sprite) {
-        image.Close();
-    }
-}
-
+/**
+ * Move the character right by its predefined step size
+ * @author P.Duncan
+ */
 void Character::moveRight() {
     xPosition += stepSize;
 }
+
+/**
+ * Move the character left by its predefined step size
+ * @author P.Duncan
+ */
 void Character::moveLeft() {
     xPosition -= stepSize;
 }
+
+/**
+ * Determine if the character can move right without passing the edge of the screen
+ * @return true iff the right edge of the character is at least one step away from the screen edge
+ * @author P.Duncan
+ */
 bool Character::canMoveRight() {
     return xPosition + width + stepSize <= screenX;
 }
+
+/**
+ * Determine if the character is at the center of the screen. Character never moves in y-axis, so y = yCenter is always true
+ * @return true iff the character is at (xCenter, yCenter)
+ * @author P.Duncan
+ */
 bool Character::canMoveLeft() {
     return xPosition - stepSize >= 0;
 }
+
+/**
+ * Determine if the character is at the center of the screen. Character never moves in y-axis, so y = yCenter is always true
+ * @return true iff the character is at (xCenter, yCenter)
+ * @author P.Duncan
+ */
 bool Character::isCentered() {
     return xPosition == xCenter;
 }
-// Cycle through images
+
+/**
+ * Moves the character to the next frame in its forward row sequence, or starts the forward row sequence if not already in it
+ * @author P.Duncan
+ */
 void Character::nextImageRight() {
     if (imageIndex <= 2) {
        imageIndex += 0.5;
@@ -74,6 +115,11 @@ void Character::nextImageRight() {
         imageIndex = 0;
     }
 }
+
+/**
+ * Moves the character to the next frame in its reverse row sequence, or starts the reverse row sequence if not already in it
+ * @author P.Duncan
+ */
 void Character::nextImageLeft() {
     if (4 <= imageIndex && imageIndex <= 6) {
        imageIndex += 0.5;
@@ -81,6 +127,11 @@ void Character::nextImageLeft() {
         imageIndex = 4;
     }
 }
+
+/**
+ * Moves the character to the next from in its hook sequence, choosing forward hook or reverse hook
+ * depending on if the character was immediately previously in its forward or reverse sequence
+ */
 void Character::nextImageFish() {
     // If the character was in right position or at the end of right fishing cycle
     if (imageIndex <= 3) {

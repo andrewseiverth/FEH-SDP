@@ -22,6 +22,7 @@
  * - showInstructions: Shows the instructions menu
  * - showCredits: Shows the credits menu
  * - backButton: Creates a back button that can be used to return to the main menu
+ * - backStatsButton: Creates a back button at the bottom center of the screen where the Statstics.png background says "Back" @author P.Duncan
  */
 
 #pragma once
@@ -48,6 +49,5 @@ class Menu
         void showInstructions(void);
         void showCredits(void);
         void backButton(void);
-
-        void backStatsButton(void); //added by Preston
+        void backStatsButton(void);
 };
