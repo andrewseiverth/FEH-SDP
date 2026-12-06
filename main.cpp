@@ -88,7 +88,7 @@ int main(void)
 
     // variables for shop implementation, merge with fishing values
     int bait_value = 0;
-    int coins = 100000; // test value
+    int current_coins = 0; // test value
     
     // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
@@ -152,7 +152,7 @@ int main(void)
                     refresh(&scenery, &player, &menubar);
                     Sleep(0.01);
                 }
-                darkenScreen(dark);
+                darkenScreen();
                 if (fishNum > 0) {
                     currentStats[0]++;
                 }
@@ -161,10 +161,12 @@ int main(void)
                     //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
                     coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
                     currentStats[1] += coins;
+                    current_coins +=coins;
                 } else if (coins == 0) {
                     //If the returned index is 0, the width is 18
                     coins = 19 - 18;
                     currentStats[1] += coins;
+                    current_coins +=coins;
                 }
                 //Once user clicks out of fish display, return the image to rowing
                 player.nextImageFish();
@@ -177,13 +179,13 @@ int main(void)
             LCD.Clear();
 
             // draw stuff to screen
-            Scenery.Draw();
+            scenery.Draw();
             menubar.draw();
             player.Draw();
             LCD.Update();
             Sleep(.01);
 
-            move(&Scenery, &player);
+            move(&scenery, &player, &currentStats[3]);
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
@@ -251,26 +253,18 @@ int main(void)
                 mainMenu.showStats();
 
                 startTime = time(NULL); //Restart start time
-                // open stats
-                darkenScreen();
-
-                // wait until closed (probably in individual function)
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
             }
             else if (buttonClicked == 5) //Open Shop
             {
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
-                darkenScreen(dark);
 
-                // wait until closed (probably in individual function)
-                while(!LCD.Touch(&x, &y)); // wait until the screen is touched
-                Sleep(.1); // debounce
-                startTime = time(NULL); //Restart start time
                 // open shop
                 darkenScreen();
-                openShop(&bait_value, &coins);
+                openShop(&bait_value, &current_coins);
+                startTime = time(NULL); //Restart start time
             }
+
+            Sleep(.02);
         }
     }
     
@@ -298,7 +292,7 @@ void refresh(Backdrop *background, Character *player, MenuBar *menubar) {
     LCD.Clear();
     background->Draw();
     player->Draw();
-    menubar->drawMenuBar();
+    menubar->draw();
     LCD.Update();
 }
 
@@ -396,7 +390,7 @@ int dispFish(int fishNum) {
     return rarityIndex;
 }
 
-//Construct Character at the given coordinate with all images
+/*
  * Opens the shop gui and completes purchases
  * @author A. Seiverth
  * @param int *
