@@ -335,7 +335,6 @@ int fish (int bait_level) {
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
-        Sleep(0.15);
     }
     return fishNum;
 }
