@@ -67,6 +67,8 @@ int main(void)
     }
 
     FEHSound soundtrack("assets/soundtrack.wav");
+    FEHSound rowSound("assets/row.wav");
+    int rowSoundStartTime = 0;
 
     bool isCasting = false;
     int fishNum, x, y;
@@ -176,6 +178,11 @@ int main(void)
                 isCasting = false;
             //Don't bother calling function if no movement keys are pressed
             } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
+                if (time(NULL) - rowSoundStartTime > .05)
+                {
+                    rowSound.play();
+                    rowSoundStartTime = time(NULL);
+                }
                 move(&scenery, &player, &currentStats[3]);
             }
 
