@@ -90,14 +90,16 @@ int main(void)
     bool isCasting = false;
     int fishNum, x, y;
 
+    // Make new character and background each run to start at the correct position
+    // moved outside of loop for now
+    Character player(xCenter, yCenter);
+    Backdrop scenery;
+
     while(mainMenu.run())
     {
         /*
          * pre game loop stuff, run once
          */
-        //Make new character and background each run to start at the correct position
-        Character player(xCenter, yCenter);
-        Backdrop scenery;
         Sleep(.1); // debounce
         LCD.Clear();
 
