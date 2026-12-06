@@ -6,6 +6,7 @@
 #include <Menu.h>
 #include <MenuBar.h>
 #include <time.h>
+#include <Math.h>
 
 using namespace std;
 
@@ -73,12 +74,13 @@ class Button {
         Button();
         void newX();
         void newY();
-        void nextFrame();
         void Draw();
         bool fishGame();
+        void close();
     private:
         FEHImage buttonPic;
-        int radius, xPosition, yPosition;
+        int xPosition, yPosition;
+        float radius;
 };
 // prototypes
 void darkenScreen(FEHImage darken);
@@ -86,8 +88,6 @@ void move(Backdrop *, Character *, int *);
 int fish();
 int dispFish(int);
 void refresh(Backdrop *, Character *, MenuBar *);
-void refresh(Backdrop *, Character *, Button *, MenuBar *);
-
 
 int main(void)
 {
@@ -112,6 +112,7 @@ int main(void)
         //Make new character and background each run to start at the correct position
         Character player = Character(xCenter, yCenter);
         Backdrop scenery = Backdrop();
+        Button catchButton = Button();
         Sleep(.1); // debounce
         LCD.Clear();
 
@@ -153,22 +154,26 @@ int main(void)
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
-                fishNum = fish();
-
+                darkenScreen(dark);
+                fishNum = -1;
+                if (catchButton.fishGame()) {
+                    fishNum = fish();
+                }
                 /*
                  * KEEP TRACK OF FISH FOR LOG
                  */
 
+                Sleep(0.1);
                 //Run this six times to go through all 6 images of the hook animation (first is already drawn)
                 for (int i = 2; i <= 6; i++) {
                     player.nextImageFish();
                     refresh(&scenery, &player, &menubar);
                     Sleep(0.01);
                 }
-                darkenScreen(dark);
                 if (fishNum > 0) {
                     currentStats[0]++;
                 }
+                darkenScreen(dark);
                 int coins = dispFish(fishNum);
                 if (coins > 0) {
                     //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
@@ -269,7 +274,9 @@ int main(void)
                 startTime = time(NULL); //Restart start time
             }
         }
-
+        player.closeSprite();
+        scenery.closeImages();
+        catchButton.close();
     }
     return 0;
 }
@@ -334,7 +341,6 @@ int fish () {
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
-        Sleep(0.05);
     }
     return fishNum;
 }
@@ -545,45 +551,39 @@ void Backdrop::closeImages() {
 }
 
 Button::Button() {
-    buttonPic.Open("assetsbutton.png");
-    radius = 21;
+    buttonPic.Open("assets/button.png");
+    radius = 21/2.0;
     newX();
     newY();
 }
 void Button::newX() {
-    xPosition = Random.RandInt()*(screenX-radius)/32767.0;
+    xPosition = Random.RandInt()*(screenX-2*radius)/32767.0;
 }
 void Button::newY() {
-    yPosition = Random.RandInt()*(screenY-radius)/32767.0;
+    yPosition = Random.RandInt()*(screenY-2*radius)/32767.0;
 }
 void Button::Draw() {
     buttonPic.Draw(xPosition, yPosition);
 }
 bool Button::fishGame() {
     bool success = false;
-
-    //Cycle through index and stop when button clicked
-    for (int imageIndex = 0; imageIndex < 9 && !success; imageIndex++) {
-        Draw();
-        LCD.Update();
-        Sleep(0.25);
-        
+    int x, y;
+    Draw();
+    LCD.Update();
+    int timeButtonStarts = time(NULL);
+    //Wait until either 2 seconds have passed, or the user clicks the button
+    while (time(NULL)-timeButtonStarts < 2 && !success) {
+        if (LCD.Touch(&x, &y)) {
+            if (pow(x-(xPosition+radius), 2) + pow(y-(yPosition+radius), 2) <= pow(radius, 2)) {
+                success = true;
+            }
+        }
     }
-
     //Reset for next fishing
     newX();
     newY();
     return success;
 }
-
-/**
- * Clear screen and redraw background, character, button, and menubar
- */
-void refresh(Backdrop *background, Character *player, Button *button, MenuBar *menubar) {
-    LCD.Clear();
-    background->Draw();
-    player->Draw();
-    button->Draw();
-    menubar->drawMenuBar();
-    LCD.Update();
+void Button::close() {
+    buttonPic.Close();
 }

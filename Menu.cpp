@@ -86,7 +86,7 @@ bool Menu::run()
 
     ofstream writeAllTimeStats, writeCurrentStats;
     writeAllTimeStats.open("AllTimeStatistics.txt");
-    writeCurrentStats.open("CurrentStatitics.txt");
+    writeCurrentStats.open("CurrentStatistics.txt");
     for (int stat : allTimeStats) {
         writeAllTimeStats << stat << "\n";
     }
