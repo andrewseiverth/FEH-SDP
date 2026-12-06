@@ -9,7 +9,7 @@
 
 using namespace std;
 
-const int screenX = 320, xCenter = 159, yCenter = 119, numChances = 60, numTiers = 8;
+const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 60, numTiers = 8;
 //All fish arrays ordered from rarest to least rare
 const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {18, 31, 40, 47, 52, 56, 59, 60};  //Minimum fish number to qualify for each corresponding tier above
@@ -67,12 +67,26 @@ class Backdrop {
 
         const int fStep = 4, mStep = 2, bStep = 1;
 };
+
+class Button {
+    public:
+        Button();
+        void newX();
+        void newY();
+        void nextFrame();
+        void Draw();
+        bool fishGame();
+    private:
+        FEHImage buttonPic;
+        int radius, xPosition, yPosition;
+};
 // prototypes
 void darkenScreen(FEHImage darken);
 void move(Backdrop *, Character *, int *);
 int fish();
 int dispFish(int);
 void refresh(Backdrop *, Character *, MenuBar *);
+void refresh(Backdrop *, Character *, Button *, MenuBar *);
 
 
 int main(void)
@@ -193,6 +207,9 @@ int main(void)
                 writeCurrentStats.close();
                 //Save------------------------------------
 
+                // close files and do stuff before round ends
+                scenery.closeImages();
+                player.closeSprite();
                 break;
             }
             else if (buttonClicked == 2) //Save button clicked, update current stats
@@ -252,11 +269,8 @@ int main(void)
                 startTime = time(NULL); //Restart start time
             }
         }
+
     }
-    
-    // close files and do stuff before game closes
-    scenery.closeImages();
-    player.closeSprite();
     return 0;
 }
 
@@ -401,8 +415,8 @@ Character::Character(int x, int y) {
     imageIndex = 0;
     xPosition = x;
     yPosition = y;
-    width = 15;
-    height = 40;
+    width = 48;
+    height = 48;
 }
 
 //Draw the character at its current sprite image at its current position
@@ -528,4 +542,48 @@ void Backdrop::closeImages() {
     midground.Close();
     background.Close();
     farBackground.Close();
+}
+
+Button::Button() {
+    buttonPic.Open("assetsbutton.png");
+    radius = 21;
+    newX();
+    newY();
+}
+void Button::newX() {
+    xPosition = Random.RandInt()*(screenX-radius)/32767.0;
+}
+void Button::newY() {
+    yPosition = Random.RandInt()*(screenY-radius)/32767.0;
+}
+void Button::Draw() {
+    buttonPic.Draw(xPosition, yPosition);
+}
+bool Button::fishGame() {
+    bool success = false;
+
+    //Cycle through index and stop when button clicked
+    for (int imageIndex = 0; imageIndex < 9 && !success; imageIndex++) {
+        Draw();
+        LCD.Update();
+        Sleep(0.25);
+        
+    }
+
+    //Reset for next fishing
+    newX();
+    newY();
+    return success;
+}
+
+/**
+ * Clear screen and redraw background, character, button, and menubar
+ */
+void refresh(Backdrop *background, Character *player, Button *button, MenuBar *menubar) {
+    LCD.Clear();
+    background->Draw();
+    player->Draw();
+    button->Draw();
+    menubar->drawMenuBar();
+    LCD.Update();
 }
