@@ -86,9 +86,7 @@ int main(void)
     bool isCasting = false;
     int fishNum, x, y;
 
-    // variables for shop implementation, merge with fishing values
     int bait_value = 0;
-    int current_coins = 0; // test value
     
     // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
@@ -96,13 +94,14 @@ int main(void)
         /*
          * pre game loop stuff, run once
          */
+
         // Make new character and background each run to start at the correct position
         Character player(xCenter, yCenter);
         Backdrop scenery;
         Sleep(.1); // debounce
         LCD.Clear();
 
-        //Reset current stats for new run
+        // Reset current stats for new run
         ofstream writeCurrentStats;
         writeCurrentStats.open("CurrentStatistics.txt");
         for (int i = 0; i < 4; i++) {
@@ -110,12 +109,12 @@ int main(void)
         }
         writeCurrentStats.close();
 
-        //Read in data from all stats and current stats
+        // Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
         readAllStats.open("AllTimeStatistics.txt");
         readCurrentStats.open("CurrentStatistics.txt");
-        //Statistics - time in seconds, distance in meters
-        //All Time Stats are from all runs before the current run
+        // Statistics - time in seconds, distance in meters
+        // All Time Stats are from all runs before the current run
         int allTimeStats[6]; //allFishCaught, allCoins, avgTime, numRuns, mostDistance, leastDistance
         int currentStats[4]; //fishCaught, coins, timeTaken, distance
         for (int i = 0; i < 6; i++) {
@@ -128,6 +127,11 @@ int main(void)
         readCurrentStats.close();
         
         int startTime = time(NULL);
+
+        /**
+         * Main Game Loop
+         */
+
         while(1)
         {
             // game logic
@@ -152,6 +156,7 @@ int main(void)
                     refresh(&scenery, &player, &menubar);
                     Sleep(0.01);
                 }
+                Sleep(.5);
                 darkenScreen();
                 if (fishNum > 0) {
                     currentStats[0]++;
@@ -161,12 +166,10 @@ int main(void)
                     //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
                     coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
                     currentStats[1] += coins;
-                    current_coins +=coins;
                 } else if (coins == 0) {
                     //If the returned index is 0, the width is 18
                     coins = 19 - 18;
                     currentStats[1] += coins;
-                    current_coins +=coins;
                 }
                 //Once user clicks out of fish display, return the image to rowing
                 player.nextImageFish();
@@ -260,7 +263,7 @@ int main(void)
 
                 // open shop
                 darkenScreen();
-                openShop(&bait_value, &current_coins);
+                openShop(&bait_value, &currentStats[1]);
                 startTime = time(NULL); //Restart start time
             }
 
