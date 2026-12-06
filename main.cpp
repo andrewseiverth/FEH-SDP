@@ -284,6 +284,7 @@ void darkenScreen()
 
 /**
  * Clear screen and redraw background, character, and menubar
+ * @author P. Duncan
  */
 void refresh(Backdrop *background, Character *player, MenuBar *menubar) {
     LCD.Clear();
@@ -324,14 +325,16 @@ void move(Backdrop *background, Character *player, int *distance) {
 }
 
 /**
- * Go fishing and wait until a fish is caught. 
+ * Go fishing and wait until a fish is caught.
+ * @author P. Duncan
+ *      @author A. Seiverth
  */
 int fish (int bait_level) {
     int randNum, maxNum = 32767, fishNum = -1;
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 0.95. 5% chance of catching nothing
         if (randNum <= maxNum*chance) {
             fishNum = i;
         }
@@ -341,6 +344,7 @@ int fish (int bait_level) {
 
 /**
  * Display the "You caught a fish message"
+ * @author P. Duncan
  */
 int dispFish(int fishNum, FEHImage *fishPics) {
     FEHImage message;
@@ -376,7 +380,6 @@ int dispFish(int fishNum, FEHImage *fishPics) {
         LCD.WriteAt("0.00", 205, 106);
         LCD.WriteAt("0.00", 205, 122);
         LCD.WriteAt("Chud", 205, 137);
-
     }
     LCD.WriteAt("Click anywhere to return to game", 62, 180);
     LCD.Update();
