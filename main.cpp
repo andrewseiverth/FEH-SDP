@@ -124,7 +124,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        // currentStats[1] = 100000; // TEST COIN VALUE
+        currentStats[1] = 1000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
@@ -538,7 +538,7 @@ bool fishReel(int fishNum, int *rarityIndex)
  */
 void openShop(int *bait_level, int *coins)
 {
-    const int bait_price[] = {0, 500, 5000, 50000};
+    const int bait_price[] = {0, 100, 500, 10000};
     int to_buy; // temp var
 
     // load shop gui
