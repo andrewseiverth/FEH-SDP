@@ -34,7 +34,7 @@ const int soundtrackRunningTime = 89; // secs
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value, int *rarityIndex);
 void dispFish(int, FEHImage[], int *rarityIndex);
-bool fishCatch(int fishNum, int *rarityIndex);
+bool fishReel(int fishNum, int *rarityIndex);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
@@ -94,7 +94,7 @@ int main(void)
         LCD.Clear();
 
         int fishNum;
-        int bait_value = 0; // reset bait value to zero
+        int bait_value = 1; // reset bait value to one
         int fish_caught[64] = {0};
 
         // TODO: check for save file. if exists, ask user if they want to play from it
@@ -124,7 +124,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        // currentStats[1] = 100000; // TEST COIN VALUE
+        currentStats[1] = 100000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
@@ -154,7 +154,7 @@ int main(void)
 
                 fishNum = fish(bait_value, &rarityIndex); // fish first
                 darkenScreen(dark);
-                if(fishCatch(fishNum, &rarityIndex)) // play game to cast in
+                if(fishReel(fishNum, &rarityIndex)) // play game to cast in
                 {
                     // fish was caught!
                     reelSound.play(); 
@@ -346,23 +346,25 @@ void move(Backdrop *background, Character *player, int *distance) {
  * @author P. Duncan
  * @author A. Seiverth
  */
-int fish (int bait_level, int *rarityIndex) {
-    int randNum, maxNum = 32767, fishNum = -1;
-    float chance;
-    randNum = Random.RandInt(); // Random int [0, 32767]
-    for (int i = 1; i <= numFish && fishNum < 0; i++) {
-        chance = 95.0*i/numFish/100;  // Let chance <numFish> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
-        if (randNum <= (maxNum - bait_level)*chance) {
-            fishNum = i;
-        }
-        Sleep(.1); // slow down fishing
+int fish (int bait_level, int *rarityIndex) 
+{
+    const int maxNum = 32767; // max number that random function generates
+    int fishNum = -1; // default is no fish caught
+    int randNum = Random.RandInt(); // Random int [0, 32767]
+    if (randNum <= .95*(float)maxNum)
+    {
+        // smth was caught, let's fish
+        fishNum = 16 * bait_level * pow((randNum / 32768.0), 2) + 1; // function to return random number of fish
+        cout << fishNum << endl;
     }
 
     // Find rarity index of fish caught
     // Increment rarityIndex until it is the index for the rarest category the fish number satisfies
-    while (*rarityIndex < numTiers && fishNum > fishAtTier[*rarityIndex]) {
+    while (*rarityIndex < numTiers && fishNum > fishAtTier[*rarityIndex]) 
+    {
         (*rarityIndex)++;
     }
+
     return fishNum;
 }
 
@@ -415,7 +417,7 @@ void dispFish(int fishNum, FEHImage *fishPics, int *rarityIndex)
  * @return bool
  *      A bool representing if the fish was caught (true for yes, false for no)
  */
-bool fishCatch(int fishNum, int *rarityIndex)
+bool fishReel(int fishNum, int *rarityIndex)
 {
     const int redWidth = 100;
     const int height = 20;
@@ -531,11 +533,9 @@ bool fishCatch(int fishNum, int *rarityIndex)
  * @param int *
  *      A pointer to the int containing the coin wallet of the player
  */
-void openShop(int *bait_value, int *coins)
+void openShop(int *bait_level, int *coins)
 {
-    const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
     const int bait_price[] = {0, 500, 5000, 50000};
-    int level; // what difficulty level (or really stage of the shop the user is at)
     int to_buy; // temp var
 
     // load shop gui
@@ -552,18 +552,9 @@ void openShop(int *bait_value, int *coins)
 
     while(true)
     {
-        // determine what fishing difficulty level/stage of the shop the user is at
-        for (int i = 0; i < 4; i++)
-        {
-            if (*bait_value == bait_values[i])
-            {
-                level = i;
-                break;
-            }
-        }
         int guiStartX = xCenter - width/2;
         int guiStartY = yCenter - height/2;
-        gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
+        gui[*bait_level - 1].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
         LCD.SetFontScale(.5);
         LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
 
@@ -572,22 +563,22 @@ void openShop(int *bait_value, int *coins)
         if (x >= guiStartX + 133 && x <= guiStartX + 176)
         {
             if (y >= guiStartY + 68 && y <= guiStartY + 91) // uncommon bait
-                to_buy = 1;
+                to_buy = 2;
             else if (y >= guiStartY + 104 && y <= guiStartY + 127) // rare bait
-               to_buy = 2;
+               to_buy = 3;
             else if (y >= guiStartY + 141 && y <= guiStartY + 164) // master bait
-                to_buy = 3;
+                to_buy = 4;
             else // if none of the buttons clicked, skip the purchase logic
                 continue;
 
             // make sure it isn't unlocked, then do purchase
-            if (level <= to_buy - 1)
+            if (*bait_level < to_buy)
             {
-                if (*coins >= bait_price[to_buy])
+                if (*coins >= bait_price[to_buy - 1])
                 {
                     // buy
-                    *coins -= bait_price[to_buy];
-                    *bait_value = bait_values[to_buy];
+                    *coins -= bait_price[to_buy - 1];
+                    *bait_level = to_buy;
                 }
             } 
         }
