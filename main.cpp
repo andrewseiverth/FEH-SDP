@@ -183,6 +183,7 @@ int main(void)
                 {
                     // didn't catch fish
                     failSound.play();
+                    Sleep(.2); // debounce
                 }
                 
                 //Once user clicks out of fish display, return the image to rowing
@@ -213,7 +214,7 @@ int main(void)
             if (buttonClicked == 2 || buttonClicked == 1 || buttonClicked == 4) // Save button clicked, or button that depends on save, update current stats
             {
                 LCD.SetFontScale(.5);
-                LCD.WriteAt("saving game...", 0, 220);
+                LCD.WriteAt("saving game...", 10, 220);
                 Sleep(.25); // debounce
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
@@ -396,6 +397,14 @@ int dispFish(int fishNum, FEHImage *fishPics) {
     return rarityIndex;
 }
 
+/**
+ * Does a fishing mini game to determine if player catches fish. Difficulty changes based on fish tier
+ * @author A. Seiverth
+ * @param int
+ *      An int representing the fish number that can potentially be caught
+ * @return bool
+ *      A bool representing if the fish was caught (true for yes, false for no)
+ */
 bool fishCatch(int fishNum)
 {
     const int redWidth = 100;
@@ -411,6 +420,10 @@ bool fishCatch(int fishNum)
         rarityIndex++;
     }
     cout << "rarity index: " << rarityIndex;
+
+    LCD.SetFontScale(.5);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Press Space on Green to Catch", 75, 200);
 
     for (int i = 0; i < 4; i++) // bar back and forth n/2 times
     {
