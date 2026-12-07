@@ -354,11 +354,10 @@ int fish (int bait_level) {
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
-        if (randNum <= maxNum*chance) {
+        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+        if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
-        Sleep(0.15);
     }
     return fishNum;
 }
