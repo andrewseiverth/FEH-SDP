@@ -124,7 +124,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        currentStats[1] = 100000; // TEST COIN VALUE
+        // currentStats[1] = 100000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
@@ -195,7 +195,7 @@ int main(void)
                 }
                 
                 //Once user clicks out of fish display, return the image to rowing
-                player.nextImageRight();
+                player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
             }
             //Don't bother calling function if no movement keys are pressed
@@ -348,9 +348,12 @@ void move(Backdrop *background, Character *player, int *distance) {
  */
 int fish (int bait_level, int *rarityIndex) 
 {
-    const int maxNum = 32767; // max number that random function generates
+    const float maxNum = 32767; // max number that random function generates
     int fishNum = -1; // default is no fish caught
     int randNum = Random.RandInt(); // Random int [0, 32767]
+
+    Sleep(randNum/maxNum*10.); // you gotta fish for a little bit before you can catch smth (max 10 secs)
+
     if (randNum <= .95*(float)maxNum)
     {
         // smth was caught, let's fish
@@ -406,7 +409,7 @@ void dispFish(int fishNum, FEHImage *fishPics, int *rarityIndex)
     }
     LCD.WriteAt("Click anywhere to return to game", 62, 180);
     LCD.Update();
-    while (!LCD.Touch(&trash, &trash)) {}
+    while (!(LCD.Touch(&trash, &trash)) || Keyboard.isPressed(KEY_SPACE)) {}
 }
 
 /**
