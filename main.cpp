@@ -1,20 +1,19 @@
-#include <FEHLCD.h>
-#include <FEHUtility.h>
-#include <FEHImages.h>
-#include <FEHKeyboard.h>
-#include <FEHRandom.h>
-#include <FEHSound.h>
-#include <Menu.h>
-#include <MenuBar.h>
-#include <Character.h>
 #include <Backdrop.h>
 #include <Button.h>
-#include <time.h>
 #include <Character.h>
+#include <FEHImages.h>
+#include <FEHKeyboard.h>
+#include <FEHLCD.h>
+#include <FEHRandom.h>
+#include <FEHSound.h>
+#include <FEHUtility.h>
+#include <Menu.h>
+#include <MenuBar.h>
+#include <time.h>
 
 using namespace std;
 
-const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
+const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numFish = 64, numTiers = 8;
 // All fish arrays ordered from least rare to rarest
 const string fishRarity[] = {"Common", "Mid", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishRarityColors[] = {GRAY, DODGERBLUE, GREEN, FIREBRICK, CORAL, MEDIUMPURPLE, ORCHID, PALETURQUOISE};
@@ -37,28 +36,35 @@ void move(Backdrop *, Character *, int *);
 int fish(int bait_value);
 int dispFish(int, FEHImage[]);
 void refresh(Backdrop *, Character *, MenuBar *);
-void darkenScreen();
+void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
 void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes);
 
 int main(void)
 {
-    // run once
-    // load assets
+    /**
+     * Run once
+     * Load assets
+     */
     Menu mainMenu; // load main menu
 
     MenuBar menubar; // load menubar
 
-    // load fishes
-    FEHImage fishPics[numChances];
-    for (int i = 0; i < numChances; i++)
+    // preload image to darken screen with
+    FEHImage dark;
+    dark.Open("assets/darken.png");
+    dark.Close();
+
+    // preload fishes
+    FEHImage fishPics[numFish];
+    for (int i = 0; i < numFish; i++)
     {
         string fishSprite = "assets/fish/" + to_string(i+1) + ".png";
         fishPics[i].Open(fishSprite.c_str());
         fishPics[i].Close();
     }
 
-    // load silhouettes
+    // preload silhouettes
     FEHImage silhouettes[4]; // four pages of silhouettes 4x4
     for (int i = 0; i < 4; i++)
     {
@@ -67,29 +73,27 @@ int main(void)
         silhouettes[i].Close();
     }
 
+    // preload sounds
     FEHSound soundtrack("assets/soundtrack.wav");
     FEHSound rowSound("assets/row.wav");
     FEHSound castSound("assets/cast.wav");
     FEHSound reelSound("assets/reel.wav");
     int rowSoundStartTime = 0;
-
-    bool isCasting = false;
-    int fishNum, x, y;
     
     // keep running the full game until quit on main menu is clicked
     while(mainMenu.run())
     {
         /*
-         * pre game loop stuff, run once
+         * pre game loop stuff, run once each time the game is started
          */
 
         // Make new character and background each run to start at the correct position
         Character player(xCenter, yCenter);
         Backdrop scenery;
         Button catchButton = Button();
-        Sleep(.1); // debounce
         LCD.Clear();
 
+        int fishNum;
         int bait_value = 0; // reset bait value to zero
         int fish_caught[64] = {0};
 
@@ -124,7 +128,7 @@ int main(void)
 
         // TODO: intro cut scene?????
 
-        // TODO: start soundtrack
+        // start soundtrack
         soundtrack.restart();
         int musicStartTime = time(NULL); // start timer for soundtrack
 
@@ -132,7 +136,7 @@ int main(void)
         int startTime = time(NULL);
 
         /**
-         * Main Game Loop
+         * !! Main Game Loop !!
          */
 
         while(1)
@@ -140,14 +144,14 @@ int main(void)
             // game logic
             refresh(&scenery, &player, &menubar);
 
-            if (Keyboard.isPressed(KEY_C)) {
+            if (Keyboard.isPressed(KEY_C) || Keyboard.isPressed(KEY_SPACE)) {
                 castSound.play();
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
                 fishNum = -1; // why?
                 fishNum = fish(bait_value); // fish first
-                darkenScreen();
+                darkenScreen(dark);
                 if(catchButton.fishGame()) // play game to cast in
                 {
                     reelSound.play(); 
@@ -163,7 +167,7 @@ int main(void)
                     if (fishNum > 0) {
                         currentStats[0]++;
                     }
-                    darkenScreen();
+                    darkenScreen(dark);
                     int coins = dispFish(fishNum, fishPics);
                     if (coins > 0) {
                         //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
@@ -179,7 +183,6 @@ int main(void)
                 //Once user clicks out of fish display, return the image to rowing
                 player.nextImageRight();
                 refresh(&scenery, &player, &menubar);
-                isCasting = false;
             //Don't bother calling function if no movement keys are pressed
             } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
                 if (time(NULL) - rowSoundStartTime > .05)
@@ -217,7 +220,7 @@ int main(void)
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
 
-                // save file goes here
+                // TODO: save file goes here
             }
             if (buttonClicked == 1) // Quit button clicked, return to menu
             {
@@ -233,7 +236,7 @@ int main(void)
             {
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 // open fish log
-                darkenScreen();
+                darkenScreen(dark);
 
                 openFishLog(fish_caught, fishPics, silhouettes);
 
@@ -244,7 +247,7 @@ int main(void)
                 currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
 
                 // open shop
-                darkenScreen();
+                darkenScreen(dark);
                 openShop(&bait_value, &currentStats[1]);
                 startTime = time(NULL); // Restart start time
             }
@@ -271,11 +274,8 @@ int main(void)
  * Darkens the screen
  * @author A. Seiverth
  */
-void darkenScreen()
+void darkenScreen(FEHImage dark)
 {
-    FEHImage dark;
-    dark.Open("assets/darken.png");
-    dark.Close();
     dark.Draw(0, 0);
     Sleep(.1); // debounce
 }
@@ -325,14 +325,14 @@ void move(Backdrop *background, Character *player, int *distance) {
 /**
  * Go fishing and wait until a fish is caught.
  * @author P. Duncan
- *      @author A. Seiverth
+ * @author A. Seiverth
  */
 int fish (int bait_level) {
     int randNum, maxNum = 32767, fishNum = -1;
     float chance;
-    randNum = Random.RandInt(); //Random int [0, 32767]
-    for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+    randNum = Random.RandInt(); // Random int [0, 32767]
+    for (int i = 1; i <= numFish && fishNum < 0; i++) {
+        chance = 95.0*i/numFish/100;  // Let chance <numFish> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
         if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
@@ -388,7 +388,7 @@ int dispFish(int fishNum, FEHImage *fishPics) {
     return rarityIndex;
 }
 
-/*
+/**
  * Opens the shop gui and completes purchases
  * @author A. Seiverth
  * @param int *
@@ -462,7 +462,7 @@ void openShop(int *bait_value, int *coins)
     }
 }
 
-/*
+/**
  * Opens the fish log gui and displays fish caught. allows for browsing between pages
  * @author A. Seiverth
  * @param int []
@@ -475,6 +475,7 @@ void openShop(int *bait_value, int *coins)
 void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
 {
     int x, y;
+    bool touched = false;
     int page = 0;
 
     const int fishStartX = 40;
@@ -487,7 +488,7 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
         }
     }
 
-    // run the fish log until quit
+    // run the fish log until exit button(s) clicked
     while(true)
     {
         // draw the page
@@ -500,11 +501,16 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
             for (int column = 0; column < 4; column ++)
             {
                 if (fish_caught[fish] > 0)
-                    fishPics[fish].Draw(fishStartX + column*60, 0 + row*60);
+                    fishPics[fish].Draw(fishStartX + column*60, row*60);
                 fish++;
             }
         }
 
+        if (touched) // debounce
+        {
+            Sleep(.25);
+            touched = false;
+        }
         // sense button input
         while(!LCD.Touch(&x, &y)); // wait until the screen is touched
         if (y >= 208 && y<=223)
@@ -515,6 +521,7 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
                     break;
                 else
                     page--;
+                touched = true; // enable debounce
             }
             else if (x >= 285 && x <= 314) // right button
             {
@@ -522,9 +529,8 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
                     break;
                 else
                     page++;
+                touched = true; // enable debounce
             }
-        }
-
-        Sleep(.25); // debounce
+        }    
     }    
 }
