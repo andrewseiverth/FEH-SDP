@@ -3,6 +3,7 @@
 #include <FEHImages.h>
 #include <FEHKeyboard.h>
 #include <FEHRandom.h>
+#include <FEHSound.h>
 #include <Menu.h>
 #include <MenuBar.h>
 #include <Character.h>
@@ -15,7 +16,7 @@ using namespace std;
 
 const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
 // All fish arrays ordered from least rare to rarest
-const string fishRarity[] = {"Mid", "Common", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
+const string fishRarity[] = {"Common", "Mid", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
 const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  // Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
 {
@@ -28,6 +29,7 @@ const string fishNames[] =
     "Golden Trout", "Tiger Trout", "Aurora Trout", "Alligator Gar", "Glacial Ghost Fish",
     "Aurora-Glow Pike", "Golden Walleye", "Coelacanth"
 };
+const int soundtrackRunningTime = 89; // secs
 
 // prototypes
 void move(Backdrop *, Character *, int *);
@@ -63,6 +65,12 @@ int main(void)
         silhouettes[i].Open(to_open.c_str());
         silhouettes[i].Close();
     }
+
+    FEHSound soundtrack("assets/soundtrack.wav");
+    FEHSound rowSound("assets/row.wav");
+    FEHSound castSound("assets/cast.wav");
+    FEHSound reelSound("assets/reel.wav");
+    int rowSoundStartTime = 0;
 
     bool isCasting = false;
     int fishNum, x, y;
@@ -108,14 +116,18 @@ int main(void)
         }
         readAllStats.close();
         readCurrentStats.close();
+
+        // currentStats[1] = 100000; // TEST VALUE
         
         // TODO: check for save file. if exists, ask user if they want to play from it
 
         // TODO: intro cut scene?????
 
         // TODO: start soundtrack
+        soundtrack.restart();
+        int musicStartTime = time(NULL); // start timer for soundtrack
 
-        // start timer (for stats, soundtrack)
+        // start timer for stats
         int startTime = time(NULL);
 
         /**
@@ -129,6 +141,7 @@ int main(void)
 
             if (Keyboard.isPressed(KEY_C)) {
                 isCasting = true;
+                castSound.play();
             }
             if (isCasting) {
                 //Set the sprite to the first fishing image in the correct direction
@@ -138,6 +151,7 @@ int main(void)
                 fishNum = -1;
                 if (catchButton.fishGame()) {
                     fishNum = fish(bait_value);
+                    reelSound.play(); 
                 }
                 fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
@@ -168,6 +182,11 @@ int main(void)
                 isCasting = false;
             //Don't bother calling function if no movement keys are pressed
             } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
+                if (time(NULL) - rowSoundStartTime > .05)
+                {
+                    rowSound.play();
+                    rowSoundStartTime = time(NULL);
+                }
                 move(&scenery, &player, &currentStats[3]);
             }
 
@@ -183,7 +202,7 @@ int main(void)
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
-            if (buttonClicked == 1) //Quit button clicked, return to menu
+            if (buttonClicked == 1) // Quit button clicked, return to menu
             {
                 //Save------------------------------------
                 currentStats[2] += time(NULL) - startTime;
@@ -202,7 +221,7 @@ int main(void)
 
                 break;
             }
-            else if (buttonClicked == 2) //Save button clicked, update current stats
+            else if (buttonClicked == 2) // Save button clicked, update current stats
             {
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
@@ -217,7 +236,7 @@ int main(void)
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
             }
-            else if (buttonClicked == 3) //Open Fish log
+            else if (buttonClicked == 3) // Open Fish log
             {
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 // open fish log
@@ -225,12 +244,12 @@ int main(void)
 
                 openFishLog(fish_caught, fishPics, silhouettes);
 
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
-            else if (buttonClicked == 4) //Display Stats
+            else if (buttonClicked == 4) // Display Stats
             {
                 //Save------------------------------------
-                currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
+                currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
                 ofstream writeCurrentStats;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 int remainder = currentStats[3]%10;
@@ -245,24 +264,30 @@ int main(void)
 
                 mainMenu.showStats();
 
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
-            else if (buttonClicked == 5) //Open Shop
+            else if (buttonClicked == 5) // Open Shop
             {
-                currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
+                currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
 
                 // open shop
                 darkenScreen();
                 openShop(&bait_value, &currentStats[1]);
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
 
             // TODO: check if enough time has elapsed so that music needs to be played again from the start
+            if (time(NULL) - musicStartTime > soundtrackRunningTime)
+            {
+                soundtrack.play();
+                musicStartTime = time(NULL);
+            }
 
             // TODO: check if the player beat the game???
 
             Sleep(.02); // delay
         }
+        soundtrack.pause();
     }
     
     // close files and do stuff before game closes
@@ -334,8 +359,8 @@ int fish (int bait_level) {
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 0.95. 5% chance of catching nothing
-        if (randNum <= maxNum*chance) {
+        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+        if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
     }
