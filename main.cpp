@@ -97,6 +97,8 @@ int main(void)
         int bait_value = 0; // reset bait value to zero
         int fish_caught[64] = {0};
 
+        // TODO: check for save file. if exists, ask user if they want to play from it
+
         // Reset current stats for new run
         ofstream writeCurrentStats;
         writeCurrentStats.open("CurrentStatistics.txt");
@@ -104,8 +106,6 @@ int main(void)
             writeCurrentStats << "0" << "\n";
         }
         writeCurrentStats.close();
-
-        // TODO: check for save file. if exists, ask user if they want to play from it
 
         // Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
@@ -207,6 +207,9 @@ int main(void)
             int buttonClicked = menubar.clicked();
             if (buttonClicked == 2 || buttonClicked == 1 || buttonClicked == 4) // Save button clicked, or button that depends on save, update current stats
             {
+                LCD.SetFontScale(.5);
+                LCD.WriteAt("saving game...", 0, 220);
+                Sleep(.25); // debounce
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
                 //Divide the distance by 10 to get a real-feeling value, then restore value in array
