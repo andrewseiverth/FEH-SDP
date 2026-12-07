@@ -431,7 +431,6 @@ void openShop(int *bait_value, int *coins)
         gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
         LCD.SetFontScale(.5);
         LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
-        LCD.SetFontScale(1);
 
         // wait until closed (probably in individual function)
         int x, y;
@@ -455,10 +454,6 @@ void openShop(int *bait_value, int *coins)
                     // buy
                     *coins -= bait_price[to_buy];
                     *bait_value = bait_values[to_buy];
-                }
-                else
-                {
-                    // not enough coins
                 }
             } 
         }
