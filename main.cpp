@@ -147,12 +147,11 @@ int main(void)
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
+                fishNum = -1; // why?
+                fishNum = fish(bait_value); // fish first
                 darkenScreen();
-                fishNum = -1;
-                if (catchButton.fishGame()) {
-                    fishNum = fish(bait_value);
-                    reelSound.play(); 
-                }
+                catchButton.fishGame(); // play game to cast in
+                reelSound.play(); 
                 fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
                 Sleep(0.1);
@@ -360,6 +359,7 @@ int fish (int bait_level) {
         if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
+        Sleep(.1); // slow down fishing
     }
     return fishNum;
 }
