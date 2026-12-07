@@ -141,10 +141,7 @@ int main(void)
             refresh(&scenery, &player, &menubar);
 
             if (Keyboard.isPressed(KEY_C)) {
-                isCasting = true;
                 castSound.play();
-            }
-            if (isCasting) {
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
