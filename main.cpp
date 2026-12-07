@@ -567,7 +567,7 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
             {
                 // the fish has been caught, draw it
                 cout << "drawing fish " << fish + 1 << endl;
-                fishPics[fish - 1].Draw(fishStartX + column*60, 120);
+                fishPics[fish].Draw(fishStartX + column*60, 120);
             }
             column++;
         }
