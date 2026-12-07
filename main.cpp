@@ -160,7 +160,7 @@ int main(void)
                 for (int i = 2; i <= 6; i++) {
                     player.nextImageFish();
                     refresh(&scenery, &player, &menubar);
-                    Sleep(0.05);
+                    Sleep(0.075);
                 }
                 if (fishNum > 0) {
                     currentStats[0]++;
