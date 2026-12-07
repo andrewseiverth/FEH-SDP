@@ -205,39 +205,30 @@ int main(void)
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
+            if (buttonClicked == 2 || buttonClicked == 1 || buttonClicked == 4) // Save button clicked, or button that depends on save, update current stats
+            {
+                currentStats[2] += time(NULL) - startTime;
+                ofstream writeCurrentStats;
+                //Divide the distance by 10 to get a real-feeling value, then restore value in array
+                int remainder = currentStats[3]%10;
+                currentStats[3] /= 10;
+                writeCurrentStats.open("CurrentStatistics.txt");
+                for (int stat : currentStats) {
+                    writeCurrentStats << stat << "\n";
+                }
+                currentStats[3] *= 10;
+                currentStats[3] += remainder;
+                writeCurrentStats.close();
+            }
             if (buttonClicked == 1) // Quit button clicked, return to menu
             {
-                //Save------------------------------------
-                currentStats[2] += time(NULL) - startTime;
-                ofstream writeCurrentStats;
-                //Divide the distance by 10 to get a real-feeling value, then restore value in array
-                int remainder = currentStats[3]%10;
-                currentStats[3] /= 10;
-                writeCurrentStats.open("CurrentStatistics.txt");
-                for (int stat : currentStats) {
-                    writeCurrentStats << stat << "\n";
-                }
-                currentStats[3] *= 10;
-                currentStats[3] += remainder;
-                writeCurrentStats.close();
-                //Save------------------------------------
-
                 break;
             }
-            else if (buttonClicked == 2) // Save button clicked, update current stats
+            if (buttonClicked == 4) // Display Stats
             {
-                currentStats[2] += time(NULL) - startTime;
-                ofstream writeCurrentStats;
-                //Divide the distance by 10 to get a real-feeling value, then restore value in array
-                int remainder = currentStats[3]%10;
-                currentStats[3] /= 10;
-                writeCurrentStats.open("CurrentStatistics.txt");
-                for (int stat : currentStats) {
-                    writeCurrentStats << stat << "\n";
-                }
-                currentStats[3] *= 10;
-                currentStats[3] += remainder;
-                writeCurrentStats.close();
+                mainMenu.showStats();
+
+                startTime = time(NULL); // Restart start time
             }
             else if (buttonClicked == 3) // Open Fish log
             {
@@ -246,26 +237,6 @@ int main(void)
                 darkenScreen();
 
                 openFishLog(fish_caught, fishPics, silhouettes);
-
-                startTime = time(NULL); // Restart start time
-            }
-            else if (buttonClicked == 4) // Display Stats
-            {
-                //Save------------------------------------
-                currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
-                ofstream writeCurrentStats;
-                writeCurrentStats.open("CurrentStatistics.txt");
-                int remainder = currentStats[3]%10;
-                currentStats[3] /= 10;
-                for (int stat : currentStats) {
-                    writeCurrentStats << stat << "\n";
-                }
-                currentStats[3] *= 10;
-                currentStats[3] += remainder;
-                writeCurrentStats.close();
-                //Save------------------------------------
-
-                mainMenu.showStats();
 
                 startTime = time(NULL); // Restart start time
             }
