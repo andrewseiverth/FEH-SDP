@@ -1,5 +1,4 @@
 #include <Backdrop.h>
-#include <Button.h>
 #include <Character.h>
 #include <FEHImages.h>
 #include <FEHKeyboard.h>
@@ -33,8 +32,9 @@ const int soundtrackRunningTime = 89; // secs
 
 // prototypes
 void move(Backdrop *, Character *, int *);
-int fish(int bait_value);
-int dispFish(int, FEHImage[]);
+int fish(int bait_value, int *rarityIndex);
+void dispFish(int, FEHImage[], int *rarityIndex);
+bool fishReel(int fishNum, int *rarityIndex);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
@@ -78,6 +78,7 @@ int main(void)
     FEHSound rowSound("assets/row.wav");
     FEHSound castSound("assets/cast.wav");
     FEHSound reelSound("assets/reel.wav");
+    FEHSound failSound("assets/fail.wav");
     int rowSoundStartTime = 0;
     
     // keep running the full game until quit on main menu is clicked
@@ -90,11 +91,10 @@ int main(void)
         // Make new character and background each run to start at the correct position
         Character player(xCenter, yCenter);
         Backdrop scenery;
-        Button catchButton = Button();
         LCD.Clear();
 
         int fishNum;
-        int bait_value = 0; // reset bait value to zero
+        int bait_value = 1; // reset bait value to one
         int fish_caught[64] = {0};
 
         // TODO: check for save file. if exists, ask user if they want to play from it
@@ -124,7 +124,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        // currentStats[1] = 100000; // TEST COIN VALUE
+        currentStats[1] = 1000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
@@ -150,41 +150,56 @@ int main(void)
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
                 fishNum = -1; // why?
-                fishNum = fish(bait_value); // fish first
+                int rarityIndex = 0;
+
+                fishNum = fish(bait_value, &rarityIndex); // fish first
                 darkenScreen(dark);
-                if(catchButton.fishGame()) // play game to cast in
+                if(fishReel(fishNum, &rarityIndex)) // play game to cast in
                 {
+                    // fish was caught!
                     reelSound.play(); 
                     fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
+                    // animations
                     Sleep(0.1);
-                    //Run this six times to go through all 6 images of the hook animation (first is already drawn)
-                    for (int i = 2; i <= 6; i++) {
+                    // Run this six times to go through all 6 images of the hook animation (first is already drawn)
+                    for (int i = 2; i <= 6; i++) 
+                    {
                         player.nextImageFish();
                         refresh(&scenery, &player, &menubar);
                         Sleep(0.075);
                     }
-                    if (fishNum > 0) {
+                    if (fishNum > 0) 
+                    {
                         currentStats[0]++;
                     }
+                    
+                    // display fish caught
                     darkenScreen(dark);
-                    int coins = dispFish(fishNum, fishPics);
-                    if (coins > 0) {
-                        //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
-                        coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
-                        currentStats[1] += coins;
-                    } else if (coins == 0) {
-                        //If the returned index is 0, the width is 18
-                        coins = 19 - 18;
+                    dispFish(fishNum, fishPics, &rarityIndex);
+
+                    // add coins from fish
+                    int coins;
+                    if (rarityIndex >= 0) 
+                    {
+                        // Fish is worth 5*2^r coins where r is rarity index
+                        coins = 5*pow(2, rarityIndex); // coin price increases exponentially with tier
                         currentStats[1] += coins;
                     }
                 }
+                else
+                {
+                    // didn't catch fish
+                    failSound.play();
+                    Sleep(.2); // debounce
+                }
                 
                 //Once user clicks out of fish display, return the image to rowing
-                player.nextImageRight();
+                player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
+            }
             //Don't bother calling function if no movement keys are pressed
-            } else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
+            else if (Keyboard.isPressed(KEY_RIGHT) || Keyboard.isPressed(KEY_D) || Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_A)){
                 if (time(NULL) - rowSoundStartTime > .05)
                 {
                     rowSound.play();
@@ -208,7 +223,7 @@ int main(void)
             if (buttonClicked == 2 || buttonClicked == 1 || buttonClicked == 4) // Save button clicked, or button that depends on save, update current stats
             {
                 LCD.SetFontScale(.5);
-                LCD.WriteAt("saving game...", 0, 220);
+                LCD.WriteAt("saving game...", 10, 220);
                 Sleep(.25); // debounce
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
@@ -287,7 +302,8 @@ void darkenScreen(FEHImage dark)
  * Clear screen and redraw background, character, and menubar
  * @author P. Duncan
  */
-void refresh(Backdrop *background, Character *player, MenuBar *menubar) {
+void refresh(Backdrop *background, Character *player, MenuBar *menubar) 
+{
     LCD.Clear();
     background->Draw();
     player->Draw();
@@ -330,17 +346,28 @@ void move(Backdrop *background, Character *player, int *distance) {
  * @author P. Duncan
  * @author A. Seiverth
  */
-int fish (int bait_level) {
-    int randNum, maxNum = 32767, fishNum = -1;
-    float chance;
-    randNum = Random.RandInt(); // Random int [0, 32767]
-    for (int i = 1; i <= numFish && fishNum < 0; i++) {
-        chance = 95.0*i/numFish/100;  // Let chance <numFish> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
-        if (randNum <= (maxNum - bait_level)*chance) {
-            fishNum = i;
-        }
-        Sleep(.1); // slow down fishing
+int fish (int bait_level, int *rarityIndex) 
+{
+    const float maxNum = 32767; // max number that random function generates
+    int fishNum = -1; // default is no fish caught
+    int randNum = Random.RandInt(); // Random int [0, 32767]
+
+    Sleep(randNum/maxNum*10.); // you gotta fish for a little bit before you can catch smth (max 10 secs)
+
+    if (randNum <= .95*(float)maxNum)
+    {
+        // smth was caught, let's fish
+        fishNum = 16 * bait_level * pow((randNum / 32768.0), 2) + 1; // function to return random number of fish
+        cout << fishNum << endl;
     }
+
+    // Find rarity index of fish caught
+    // Increment rarityIndex until it is the index for the rarest category the fish number satisfies
+    while (*rarityIndex < numTiers && fishNum > fishAtTier[*rarityIndex]) 
+    {
+        (*rarityIndex)++;
+    }
+
     return fishNum;
 }
 
@@ -348,14 +375,14 @@ int fish (int bait_level) {
  * Display the "You caught a fish message"
  * @author P. Duncan
  */
-int dispFish(int fishNum, FEHImage *fishPics) {
+void dispFish(int fishNum, FEHImage *fishPics, int *rarityIndex) 
+{
     FEHImage message;
     int trash, maxNum = 32767;
     message.Open("assets/DisplayMessage.png");
     message.Draw(56, 40);
     LCD.SetFontScale(0.5);
     LCD.SetFontColor(WHITE);
-    int rarityIndex = 0;
     
     if (fishNum > 0) 
     {   
@@ -365,17 +392,12 @@ int dispFish(int fishNum, FEHImage *fishPics) {
         length = length.substr(0, 4);
         weight = weight.substr(0, 4);
 
-        //Increment rarityIndex until it is the index for the rarest category the fish number satisfies
-        while (rarityIndex < numTiers && fishNum > fishAtTier[rarityIndex]) {
-            rarityIndex++;
-        }
-
         fishPics[fishNum - 1].Draw(89, 88);
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
-        LCD.SetFontColor(fishRarityColors[rarityIndex]);
-        LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
+        LCD.SetFontColor(fishRarityColors[*rarityIndex]);
+        LCD.WriteAt(fishRarity[*rarityIndex], 205, 137);
         LCD.SetFontColor(WHITE);
     } 
     else 
@@ -387,8 +409,123 @@ int dispFish(int fishNum, FEHImage *fishPics) {
     }
     LCD.WriteAt("Click anywhere to return to game", 62, 180);
     LCD.Update();
-    while (!LCD.Touch(&trash, &trash)) {}
-    return rarityIndex;
+    while (!(LCD.Touch(&trash, &trash)) || Keyboard.isPressed(KEY_SPACE)) {}
+}
+
+/**
+ * Does a fishing mini game to determine if player catches fish. Difficulty changes based on fish tier
+ * @author A. Seiverth
+ * @param int
+ *      An int representing the fish number that can potentially be caught
+ * @return bool
+ *      A bool representing if the fish was caught (true for yes, false for no)
+ */
+bool fishReel(int fishNum, int *rarityIndex)
+{
+    const int redWidth = 100;
+    const int height = 20;
+    const int barY = yCenter - height / 2;
+    int yellowWidth[] = {60, 50, 36, 24, 12, 10, 6};
+    int greenWidth[] = {40, 36, 30, 20, 10, 4, 2};
+    int barX = xCenter - redWidth/2;
+    
+    cout << "rarity index: " << *rarityIndex << endl;
+
+    LCD.SetFontScale(.5);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Press Space on Green to Catch", 75, 200);
+
+    for (int i = 0; i < 4; i++) // bar back and forth n/2 times
+    {
+        if (barX < xCenter) // move right
+        {
+            while (barX != xCenter + redWidth/2 - 1)
+            {
+                barX++;
+
+                LCD.SetFontColor(RED);
+                LCD.FillRectangle(xCenter - redWidth/2, barY, redWidth, height);
+                LCD.SetFontColor(YELLOW);
+                LCD.FillRectangle(xCenter - yellowWidth[*rarityIndex]/2, barY, yellowWidth[*rarityIndex], height);
+                LCD.SetFontColor(GREEN);
+                LCD.FillRectangle(xCenter - greenWidth[*rarityIndex]/2, barY, greenWidth[*rarityIndex], height);
+                LCD.SetFontColor(SLATEGRAY);
+                LCD.FillRectangle(barX, barY, 1, height);
+
+                if (Keyboard.isPressed(KEY_SPACE))
+                {
+                    if (barX <= xCenter + greenWidth[*rarityIndex]/2 && barX >= xCenter - greenWidth[*rarityIndex]/2)
+                    {
+                        // caught
+                        return true;
+                    }
+                    else if (barX <= xCenter + yellowWidth[*rarityIndex]/2 && barX >= xCenter - yellowWidth[*rarityIndex]/2)
+                    {
+                        // 50-50 chance you catch the fish
+                        if (Random.RandInt() > 16383)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                Sleep(.01);
+            }
+        }
+        else if (barX > xCenter) // move left
+        {
+            while (barX != xCenter - redWidth/2)
+            {
+                barX--;
+
+                LCD.SetFontColor(RED);
+                LCD.FillRectangle(xCenter - redWidth/2, barY, redWidth, height);
+                LCD.SetFontColor(YELLOW);
+                LCD.FillRectangle(xCenter - yellowWidth[*rarityIndex]/2, barY, yellowWidth[*rarityIndex], height);
+                LCD.SetFontColor(GREEN);
+                LCD.FillRectangle(xCenter - greenWidth[*rarityIndex]/2, barY, greenWidth[*rarityIndex], height);
+                LCD.SetFontColor(SLATEGRAY);
+                LCD.FillRectangle(barX, barY, 1, height);
+
+                if (Keyboard.isPressed(KEY_SPACE))
+                {
+                    if (barX <= xCenter + greenWidth[*rarityIndex]/2 && barX >= xCenter - greenWidth[*rarityIndex]/2)
+                    {
+                        // caught
+                        return true;
+                    }
+                    else if (barX <= xCenter + yellowWidth[*rarityIndex]/2 && barX >= xCenter - yellowWidth[*rarityIndex]/2)
+                    {
+                        // 50-50 chance you catch the fish
+                        if (Random.RandInt() > 16383)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                Sleep(.01);
+            }
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -399,11 +536,9 @@ int dispFish(int fishNum, FEHImage *fishPics) {
  * @param int *
  *      A pointer to the int containing the coin wallet of the player
  */
-void openShop(int *bait_value, int *coins)
+void openShop(int *bait_level, int *coins)
 {
-    const int bait_values[] = {0, 100, 5000, 10000}; // what each bait is worth (int terms of fishing mechanics, not price). change bait values here
-    const int bait_price[] = {0, 500, 5000, 50000};
-    int level; // what difficulty level (or really stage of the shop the user is at)
+    const int bait_price[] = {0, 100, 500, 10000};
     int to_buy; // temp var
 
     // load shop gui
@@ -420,18 +555,9 @@ void openShop(int *bait_value, int *coins)
 
     while(true)
     {
-        // determine what fishing difficulty level/stage of the shop the user is at
-        for (int i = 0; i < 4; i++)
-        {
-            if (*bait_value == bait_values[i])
-            {
-                level = i;
-                break;
-            }
-        }
         int guiStartX = xCenter - width/2;
         int guiStartY = yCenter - height/2;
-        gui[level].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
+        gui[*bait_level - 1].Draw(guiStartX, guiStartY); // shop the appropriate shop menu
         LCD.SetFontScale(.5);
         LCD.WriteAt(*coins, guiStartX + 42, guiStartY + 27); // write coin balance to screen
 
@@ -440,22 +566,22 @@ void openShop(int *bait_value, int *coins)
         if (x >= guiStartX + 133 && x <= guiStartX + 176)
         {
             if (y >= guiStartY + 68 && y <= guiStartY + 91) // uncommon bait
-                to_buy = 1;
+                to_buy = 2;
             else if (y >= guiStartY + 104 && y <= guiStartY + 127) // rare bait
-               to_buy = 2;
+               to_buy = 3;
             else if (y >= guiStartY + 141 && y <= guiStartY + 164) // master bait
-                to_buy = 3;
+                to_buy = 4;
             else // if none of the buttons clicked, skip the purchase logic
                 continue;
 
             // make sure it isn't unlocked, then do purchase
-            if (level <= to_buy - 1)
+            if (*bait_level < to_buy)
             {
-                if (*coins >= bait_price[to_buy])
+                if (*coins >= bait_price[to_buy - 1])
                 {
                     // buy
-                    *coins -= bait_price[to_buy];
-                    *bait_value = bait_values[to_buy];
+                    *coins -= bait_price[to_buy - 1];
+                    *bait_level = to_buy;
                 }
             } 
         }

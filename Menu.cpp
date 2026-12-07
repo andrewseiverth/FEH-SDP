@@ -260,9 +260,8 @@ void Menu::showInstructions(void)
     LCD.WriteLine("Fish your way to freedom or collect all fish! Sell your fish in the shop to buy bait and better rods to increase your chances of catching better fish!");
     LCD.WriteLine(" ");
     LCD.WriteLine("WASD or arrow keys to move");
-    LCD.WriteLine("C to cast your rod");
-    LCD.WriteLine("E to interact with shop/items");
-    LCD.WriteLine("Click the menu icon to quit the current run and return to menu");
+    LCD.WriteLine("C or SPACE to cast your rod");
+    LCD.WriteLine("Click on the buttons to quit the current run and return to menu, save, open fish log, open stats, and open shop");
 
     backButton();
 }
@@ -281,7 +280,7 @@ void Menu::showCredits(void)
     LCD.WriteLine(" ");
     LCD.WriteLine("Final Project for FEH. Developed by Andrew Seiverth and Preston Duncan.");
     LCD.WriteLine(" ");
-    LCD.WriteLine("Generative AI assisted in the creation of some UI elements.");
+    LCD.WriteLine("Not all assets our our own. Generative AI assisted in the creation of some UI elements. A full credit list can be found on the website.");
 
     backButton();
 }
