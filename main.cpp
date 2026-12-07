@@ -101,6 +101,8 @@ int main(void)
         }
         writeCurrentStats.close();
 
+        // TODO: check for save file. if exists, ask user if they want to play from it
+
         // Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
         readAllStats.open("AllTimeStatistics.txt");
@@ -118,9 +120,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        // currentStats[1] = 100000; // TEST VALUE
-        
-        // TODO: check for save file. if exists, ask user if they want to play from it
+        // currentStats[1] = 100000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
@@ -219,6 +219,8 @@ int main(void)
                 currentStats[3] *= 10;
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
+
+                // save file goes here
             }
             if (buttonClicked == 1) // Quit button clicked, return to menu
             {
