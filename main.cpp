@@ -17,6 +17,7 @@ using namespace std;
 const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
 // All fish arrays ordered from least rare to rarest
 const string fishRarity[] = {"Common", "Mid", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
+const int fishRarityColors[] = {GRAY, DODGERBLUE, GREEN, FIREBRICK, CORAL, MEDIUMPURPLE, ORCHID, PALETURQUOISE};
 const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  // Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
 {
@@ -147,12 +148,11 @@ int main(void)
                 //Set the sprite to the first fishing image in the correct direction
                 player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
+                fishNum = -1; // why?
+                fishNum = fish(bait_value); // fish first
                 darkenScreen();
-                fishNum = -1;
-                if (catchButton.fishGame()) {
-                    fishNum = fish(bait_value);
-                    reelSound.play(); 
-                }
+                catchButton.fishGame(); // play game to cast in
+                reelSound.play(); 
                 fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
                 Sleep(0.1);
@@ -363,6 +363,7 @@ int fish (int bait_level) {
         if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
+        Sleep(.1); // slow down fishing
     }
     return fishNum;
 }
@@ -397,7 +398,9 @@ int dispFish(int fishNum, FEHImage *fishPics) {
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
+        LCD.SetFontColor(fishRarityColors[rarityIndex]);
         LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
+        LCD.SetFontColor(WHITE);
     } 
     else 
     {
