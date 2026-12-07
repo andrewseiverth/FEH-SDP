@@ -124,7 +124,7 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
-        currentStats[1] = 1000; // TEST COIN VALUE
+        // currentStats[1] = 1000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
 
