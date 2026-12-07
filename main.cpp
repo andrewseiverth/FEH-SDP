@@ -494,23 +494,15 @@ void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes)
         silhouettes[page].Draw(0, 0);
         
         // draw the appropriate caught fish
-        int row = 0;
-        int column = 0;
-        for (int fish = 0 + page*16; fish < page*16 + 16; fish++)
-        {    
-            if (fish_caught[fish] > 0)
+        int fish = page*16;
+        for (int row = 0; row < 4; row++)
+        {
+            for (int column = 0; column < 4; column ++)
             {
-                // the fish has been caught, draw it
-                cout << "drawing fish " << fish + 1 << endl;
-                fishPics[fish].Draw(fishStartX + column*60, 0 + row*60);
+                if (fish_caught[fish] > 0)
+                    fishPics[fish].Draw(fishStartX + column*60, 0 + row*60);
+                fish++;
             }
-            if (column == 3)
-            {
-                column = 0;
-                row++;
-            }
-            else
-                column++;
         }
 
         // sense button input
