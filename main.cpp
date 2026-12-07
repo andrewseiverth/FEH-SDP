@@ -1,5 +1,4 @@
 #include <Backdrop.h>
-#include <Button.h>
 #include <Character.h>
 #include <FEHImages.h>
 #include <FEHKeyboard.h>
@@ -35,6 +34,7 @@ const int soundtrackRunningTime = 89; // secs
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value);
 int dispFish(int, FEHImage[]);
+bool fishCatch(int fishNum);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
@@ -78,6 +78,7 @@ int main(void)
     FEHSound rowSound("assets/row.wav");
     FEHSound castSound("assets/cast.wav");
     FEHSound reelSound("assets/reel.wav");
+    FEHSound failSound("assets/fail.wav");
     int rowSoundStartTime = 0;
     
     // keep running the full game until quit on main menu is clicked
@@ -90,7 +91,6 @@ int main(void)
         // Make new character and background each run to start at the correct position
         Character player(xCenter, yCenter);
         Backdrop scenery;
-        Button catchButton = Button();
         LCD.Clear();
 
         int fishNum;
@@ -152,7 +152,7 @@ int main(void)
                 fishNum = -1; // why?
                 fishNum = fish(bait_value); // fish first
                 darkenScreen(dark);
-                if(catchButton.fishGame()) // play game to cast in
+                if(fishCatch(fishNum)) // play game to cast in
                 {
                     reelSound.play(); 
                     fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
@@ -178,6 +178,11 @@ int main(void)
                         coins = 19 - 18;
                         currentStats[1] += coins;
                     }
+                }
+                else
+                {
+                    // didn't catch fish
+                    failSound.play();
                 }
                 
                 //Once user clicks out of fish display, return the image to rowing
@@ -389,6 +394,115 @@ int dispFish(int fishNum, FEHImage *fishPics) {
     LCD.Update();
     while (!LCD.Touch(&trash, &trash)) {}
     return rarityIndex;
+}
+
+bool fishCatch(int fishNum)
+{
+    const int redWidth = 100;
+    const int height = 20;
+    const int barY = yCenter - height / 2;
+    int yellowWidth[] = {60, 50, 36, 24, 12, 10, 6};
+    int greenWidth[] = {40, 36, 30, 20, 10, 4, 2};
+    int barX = xCenter - redWidth/2;
+    
+    int rarityIndex = 0;
+    //Increment rarityIndex until it is the index for the rarest category the fish number satisfies
+    while (rarityIndex < numTiers && fishNum > fishAtTier[rarityIndex]) {
+        rarityIndex++;
+    }
+    cout << "rarity index: " << rarityIndex;
+
+    for (int i = 0; i < 4; i++) // bar back and forth n/2 times
+    {
+        if (barX < xCenter) // move right
+        {
+            while (barX != xCenter + redWidth/2 - 1)
+            {
+                barX++;
+
+                LCD.SetFontColor(RED);
+                LCD.FillRectangle(xCenter - redWidth/2, barY, redWidth, height);
+                LCD.SetFontColor(YELLOW);
+                LCD.FillRectangle(xCenter - yellowWidth[rarityIndex]/2, barY, yellowWidth[rarityIndex], height);
+                LCD.SetFontColor(GREEN);
+                LCD.FillRectangle(xCenter - greenWidth[rarityIndex]/2, barY, greenWidth[rarityIndex], height);
+                LCD.SetFontColor(SLATEGRAY);
+                LCD.FillRectangle(barX, barY, 1, height);
+
+                if (Keyboard.isPressed(KEY_SPACE))
+                {
+                    if (barX <= xCenter + greenWidth[rarityIndex]/2 && barX >= xCenter - greenWidth[rarityIndex]/2)
+                    {
+                        // caught
+                        return true;
+                    }
+                    else if (barX <= xCenter + yellowWidth[rarityIndex]/2 && barX >= xCenter - yellowWidth[rarityIndex]/2)
+                    {
+                        // 50-50 chance you catch the fish
+                        if (Random.RandInt() > 16383)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                Sleep(.01);
+            }
+        }
+        else if (barX > xCenter) // move left
+        {
+            while (barX != xCenter - redWidth/2)
+            {
+                barX--;
+
+                LCD.SetFontColor(RED);
+                LCD.FillRectangle(xCenter - redWidth/2, barY, redWidth, height);
+                LCD.SetFontColor(YELLOW);
+                LCD.FillRectangle(xCenter - yellowWidth[rarityIndex]/2, barY, yellowWidth[rarityIndex], height);
+                LCD.SetFontColor(GREEN);
+                LCD.FillRectangle(xCenter - greenWidth[rarityIndex]/2, barY, greenWidth[rarityIndex], height);
+                LCD.SetFontColor(SLATEGRAY);
+                LCD.FillRectangle(barX, barY, 1, height);
+
+                if (Keyboard.isPressed(KEY_SPACE))
+                {
+                    if (barX <= xCenter + greenWidth[rarityIndex]/2 && barX >= xCenter - greenWidth[rarityIndex]/2)
+                    {
+                        // caught
+                        return true;
+                    }
+                    else if (barX <= xCenter + yellowWidth[rarityIndex]/2 && barX >= xCenter - yellowWidth[rarityIndex]/2)
+                    {
+                        // 50-50 chance you catch the fish
+                        if (Random.RandInt() > 16383)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                Sleep(.01);
+            }
+        }
+    }
+
+    return false;
 }
 
 /**
