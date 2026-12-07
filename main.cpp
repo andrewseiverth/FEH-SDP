@@ -69,6 +69,7 @@ int main(void)
     FEHSound soundtrack("assets/soundtrack.wav");
     FEHSound rowSound("assets/row.wav");
     FEHSound castSound("assets/cast.wav");
+    FEHSound reelSound("assets/reel.wav");
     int rowSoundStartTime = 0;
 
     bool isCasting = false;
@@ -150,6 +151,7 @@ int main(void)
                 fishNum = -1;
                 if (catchButton.fishGame()) {
                     fishNum = fish(bait_value);
+                    reelSound.play(); 
                 }
                 fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
@@ -200,7 +202,7 @@ int main(void)
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
-            if (buttonClicked == 1) //Quit button clicked, return to menu
+            if (buttonClicked == 1) // Quit button clicked, return to menu
             {
                 //Save------------------------------------
                 currentStats[2] += time(NULL) - startTime;
@@ -219,7 +221,7 @@ int main(void)
 
                 break;
             }
-            else if (buttonClicked == 2) //Save button clicked, update current stats
+            else if (buttonClicked == 2) // Save button clicked, update current stats
             {
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
@@ -234,7 +236,7 @@ int main(void)
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
             }
-            else if (buttonClicked == 3) //Open Fish log
+            else if (buttonClicked == 3) // Open Fish log
             {
                 currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
                 // open fish log
@@ -242,12 +244,12 @@ int main(void)
 
                 openFishLog(fish_caught, fishPics, silhouettes);
 
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
-            else if (buttonClicked == 4) //Display Stats
+            else if (buttonClicked == 4) // Display Stats
             {
                 //Save------------------------------------
-                currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
+                currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
                 ofstream writeCurrentStats;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 int remainder = currentStats[3]%10;
@@ -262,16 +264,16 @@ int main(void)
 
                 mainMenu.showStats();
 
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
-            else if (buttonClicked == 5) //Open Shop
+            else if (buttonClicked == 5) // Open Shop
             {
-                currentStats[2] += time(NULL) - startTime;  //Add the current elapsed time to the stats array
+                currentStats[2] += time(NULL) - startTime;  // Add the current elapsed time to the stats array
 
                 // open shop
                 darkenScreen();
                 openShop(&bait_value, &currentStats[1]);
-                startTime = time(NULL); //Restart start time
+                startTime = time(NULL); // Restart start time
             }
 
             // TODO: check if enough time has elapsed so that music needs to be played again from the start
