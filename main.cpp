@@ -17,6 +17,7 @@ using namespace std;
 const int screenX = 320, screenY = 240, xCenter = 159, yCenter = 119, numChances = 64, numTiers = 8; // numChances is the number of fish
 // All fish arrays ordered from least rare to rarest
 const string fishRarity[] = {"Common", "Mid", "Uncommon", "Rare", "Unique", "Epic", "Exotic", "Mythic"};
+const int fishRarityColors[] = {GRAY, DODGERBLUE, GREEN, FIREBRICK, CORAL, MEDIUMPURPLE, ORCHID, PALETURQUOISE};
 const int fishAtTier[] = {7, 17, 29, 40, 49, 56, 61, 64};  // Minimum fish number to qualify for each corresponding tier above
 const string fishNames[] =
 {
@@ -393,7 +394,9 @@ int dispFish(int fishNum, FEHImage *fishPics) {
         LCD.WriteAt(fishNames[fishNum-1], 175, 83);
         LCD.WriteAt(length, 205, 106);
         LCD.WriteAt(weight, 205, 122);
+        LCD.SetFontColor(fishRarityColors[rarityIndex]);
         LCD.WriteAt(fishRarity[rarityIndex], 205, 137);
+        LCD.SetFontColor(WHITE);
     } 
     else 
     {
