@@ -361,7 +361,7 @@ int fish (int bait_level, int *rarityIndex) {
     // Find rarity index of fish caught
     // Increment rarityIndex until it is the index for the rarest category the fish number satisfies
     while (*rarityIndex < numTiers && fishNum > fishAtTier[*rarityIndex]) {
-        *rarityIndex++;
+        (*rarityIndex)++;
     }
     return fishNum;
 }
@@ -424,7 +424,7 @@ bool fishCatch(int fishNum, int *rarityIndex)
     int greenWidth[] = {40, 36, 30, 20, 10, 4, 2};
     int barX = xCenter - redWidth/2;
     
-    cout << "rarity index: " << *rarityIndex;
+    cout << "rarity index: " << *rarityIndex << endl;
 
     LCD.SetFontScale(.5);
     LCD.SetFontColor(WHITE);
