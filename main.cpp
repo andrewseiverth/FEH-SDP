@@ -151,33 +151,36 @@ int main(void)
                 fishNum = -1; // why?
                 fishNum = fish(bait_value); // fish first
                 darkenScreen();
-                catchButton.fishGame(); // play game to cast in
-                reelSound.play(); 
-                fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
+                if(catchButton.fishGame()) // play game to cast in
+                {
+                    reelSound.play(); 
+                    fish_caught[fishNum - 1]++; // KEEP TRACK OF FISH FOR LOG
 
-                Sleep(0.1);
-                //Run this six times to go through all 6 images of the hook animation (first is already drawn)
-                for (int i = 2; i <= 6; i++) {
-                    player.nextImageFish();
-                    refresh(&scenery, &player, &menubar);
-                    Sleep(0.075);
+                    Sleep(0.1);
+                    //Run this six times to go through all 6 images of the hook animation (first is already drawn)
+                    for (int i = 2; i <= 6; i++) {
+                        player.nextImageFish();
+                        refresh(&scenery, &player, &menubar);
+                        Sleep(0.075);
+                    }
+                    if (fishNum > 0) {
+                        currentStats[0]++;
+                    }
+                    darkenScreen();
+                    int coins = dispFish(fishNum, fishPics);
+                    if (coins > 0) {
+                        //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
+                        coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
+                        currentStats[1] += coins;
+                    } else if (coins == 0) {
+                        //If the returned index is 0, the width is 18
+                        coins = 19 - 18;
+                        currentStats[1] += coins;
+                    }
                 }
-                if (fishNum > 0) {
-                    currentStats[0]++;
-                }
-                darkenScreen();
-                int coins = dispFish(fishNum, fishPics);
-                if (coins > 0) {
-                    //If the returned index is greater then one, the fish is worth the 19 minus the size of the category
-                    coins = 19 - (fishAtTier[coins] - fishAtTier[coins - 1]);
-                    currentStats[1] += coins;
-                } else if (coins == 0) {
-                    //If the returned index is 0, the width is 18
-                    coins = 19 - 18;
-                    currentStats[1] += coins;
-                }
+                
                 //Once user clicks out of fish display, return the image to rowing
-                player.nextImageFish();
+                player.nextImageRight();
                 refresh(&scenery, &player, &menubar);
                 isCasting = false;
             //Don't bother calling function if no movement keys are pressed
