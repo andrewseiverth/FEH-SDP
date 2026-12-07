@@ -108,6 +108,8 @@ int main(void)
         }
         readAllStats.close();
         readCurrentStats.close();
+
+        currentStats[1] = 1000000;
         
         // TODO: check for save file. if exists, ask user if they want to play from it
 
@@ -331,8 +333,8 @@ int fish (int bait_level) {
     float chance;
     randNum = Random.RandInt(); //Random int [0, 32767]
     for (int i = 1; i <= numChances && fishNum < 0; i++) {
-        chance = 95.0*i/numChances/100 + bait_level;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
-        if (randNum <= maxNum*chance) {
+        chance = 95.0*i/numChances/100;  //Let chance <numChances> evenly spaced decimals from 0 to 95. 5% chance of catching nothing
+        if (randNum <= (maxNum - bait_level)*chance) {
             fishNum = i;
         }
     }
