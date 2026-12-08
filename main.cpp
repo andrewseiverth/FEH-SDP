@@ -223,16 +223,17 @@ int main(void)
                         coins = 5*pow(2, rarityIndex); // coin price increases exponentially with tier
                         currentStats[1] += coins;
                     }
+                    player.nextImageFish();
                 }
                 else
                 {
                     // didn't catch fish
                     failSound.play();
+                    player.nextImageRight();
                     Sleep(.2); // debounce
                 }
                 
                 //Once user clicks out of fish display, return the image to rowing
-                player.nextImageFish();
                 refresh(&scenery, &player, &menubar);
             }
             //Don't bother calling function if no movement keys are pressed
@@ -260,6 +261,7 @@ int main(void)
             if (buttonClicked == 2 || buttonClicked == 1 || buttonClicked == 4) // Save button clicked, or button that depends on save, update current stats
             {
                 LCD.SetFontScale(.5);
+                LCD.SetFontColor(WHITE);
                 LCD.WriteAt("saving game...", 10, 220);
                 Sleep(.25); // debounce
                 currentStats[2] += time(NULL) - startTime;
