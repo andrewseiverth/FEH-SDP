@@ -34,7 +34,7 @@ const int soundtrackRunningTime = 89; // secs
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value, int *rarityIndex);
 void dispFish(int, FEHImage[], int *rarityIndex);
-bool fishReel(int fishNum, int *rarityIndex);
+bool fishReel(int *rarityIndex);
 void refresh(Backdrop *, Character *, MenuBar *);
 void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
@@ -154,7 +154,7 @@ int main(void)
 
                 fishNum = fish(bait_value, &rarityIndex); // fish first
                 darkenScreen(dark);
-                if(fishReel(fishNum, &rarityIndex)) // play game to cast in
+                if(fishReel(&rarityIndex)) // play game to cast in
                 {
                     // fish was caught!
                     reelSound.play(); 
@@ -345,6 +345,10 @@ void move(Backdrop *background, Character *player, int *distance) {
  * Go fishing and wait until a fish is caught.
  * @author P. Duncan
  * @author A. Seiverth
+ * @param int
+ *      An int that contains the current bait level
+ * @param int*
+ *      An pointer to an int representing the rarityIndex of the fish attempting to be caught. Will calculated set in function
  */
 int fish (int bait_level, int *rarityIndex) 
 {
@@ -374,6 +378,13 @@ int fish (int bait_level, int *rarityIndex)
 /**
  * Display the "You caught a fish message"
  * @author P. Duncan
+ * @author A. Seiverth
+ * @param int
+ *      An int representing the fish number that can potentially be caught
+ * @param FEHImage*
+ *      A pointer to array of FEHImage objects that hold the pictures of fish
+ * @param int*
+ *      An pointer to an int representing the rarityIndex of the fish attempting to be caught
  */
 void dispFish(int fishNum, FEHImage *fishPics, int *rarityIndex) 
 {
@@ -409,18 +420,18 @@ void dispFish(int fishNum, FEHImage *fishPics, int *rarityIndex)
     }
     LCD.WriteAt("Click anywhere to return to game", 62, 180);
     LCD.Update();
-    while (!(LCD.Touch(&trash, &trash)) || Keyboard.isPressed(KEY_SPACE)) {}
+    while (!(LCD.Touch(&trash, &trash) || Keyboard.isPressed(KEY_SPACE))) {}
 }
 
 /**
  * Does a fishing mini game to determine if player catches fish. Difficulty changes based on fish tier
  * @author A. Seiverth
- * @param int
- *      An int representing the fish number that can potentially be caught
+ * @param int*
+ *      An pointer to an int representing the rarityIndex of the fish attempting to be caught
  * @return bool
  *      A bool representing if the fish was caught (true for yes, false for no)
  */
-bool fishReel(int fishNum, int *rarityIndex)
+bool fishReel(int *rarityIndex)
 {
     const int redWidth = 100;
     const int height = 20;
