@@ -31,12 +31,13 @@ const string fishNames[] =
 const int soundtrackRunningTime = 89; // secs
 
 // prototypes
+void refresh(Backdrop *, Character *, MenuBar *);
+void darkenScreen(FEHImage);
+bool continueFromSave(void);
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value, int *rarityIndex);
 void dispFish(int, FEHImage[], int *rarityIndex);
 bool fishReel(int *rarityIndex);
-void refresh(Backdrop *, Character *, MenuBar *);
-void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
 void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes);
 
@@ -94,18 +95,51 @@ int main(void)
         LCD.Clear();
 
         int fishNum;
-        int bait_value = 1; // reset bait value to one
-        int fish_caught[64] = {0};
+        int bait_value;
+        int fish_caught[64];
 
         // TODO: check for save file. if exists, ask user if they want to play from it
+        ifstream readSaveFile ("save.txt");
+        if (readSaveFile && continueFromSave())
+        {
+            cout << "continuing from save file" << endl;
+            // Read saved stats from save file and save to current stats
+            ofstream writeCurrentStats;
+            writeCurrentStats.open("CurrentStatistics.txt");
+            int tempStatsArray[4];
+            for (int i = 0; i < 4; i++) {
+                readSaveFile >> tempStatsArray[i];
+            }
+            for (int i = 0; i < 4; i++) {
+                writeCurrentStats << tempStatsArray[i] << "\n";
+            }
+            writeCurrentStats.close();
 
-        // Reset current stats for new run
-        ofstream writeCurrentStats;
-        writeCurrentStats.open("CurrentStatistics.txt");
-        for (int i = 0; i < 4; i++) {
-            writeCurrentStats << "0" << "\n";
+            readSaveFile >> bait_value;
+            
+            for (int i = 0; i<numFish; i++)
+            {
+                readSaveFile >> fish_caught[i];
+            }
         }
-        writeCurrentStats.close();
+        else
+        {
+            cout << "starting fresh run" << endl;
+            // Reset current stats for new run
+            ofstream writeCurrentStats;
+            writeCurrentStats.open("CurrentStatistics.txt");
+            for (int i = 0; i < 4; i++) {
+                writeCurrentStats << "0" << "\n";
+            }
+            writeCurrentStats.close();
+
+            bait_value = 1; // reset bait value to one
+            for (int i = 0; i < numFish; i++)
+            {
+                fish_caught[i] = 0;
+            }
+        }
+        readSaveFile.close();
 
         // Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
@@ -123,6 +157,8 @@ int main(void)
         }
         readAllStats.close();
         readCurrentStats.close();
+
+        int distance = currentStats[3];
 
         // currentStats[1] = 1000; // TEST COIN VALUE
 
@@ -205,7 +241,7 @@ int main(void)
                     rowSound.play();
                     rowSoundStartTime = time(NULL);
                 }
-                move(&scenery, &player, &currentStats[3]);
+                move(&scenery, &player, &distance);
             }
 
             // draw stuff to screen
@@ -216,7 +252,7 @@ int main(void)
             LCD.Update();
             Sleep(.01);
 
-            move(&scenery, &player, &currentStats[3]);
+            move(&scenery, &player, &distance);
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
@@ -228,17 +264,29 @@ int main(void)
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
                 //Divide the distance by 10 to get a real-feeling value, then restore value in array
-                int remainder = currentStats[3]%10;
-                currentStats[3] /= 10;
+                int remainder = distance%10;
+                distance /= 10;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 for (int stat : currentStats) {
                     writeCurrentStats << stat << "\n";
                 }
-                currentStats[3] *= 10;
-                currentStats[3] += remainder;
+                distance *= 10;
+                distance += remainder;
+                currentStats[3] = distance;
                 writeCurrentStats.close();
 
-                // TODO: save file goes here
+                // save file goes here
+                ofstream writeSaveFile("save.txt");
+                for (int i = 0; i < 4; i++)
+                {
+                    writeSaveFile << currentStats[i] << "\n";
+                }
+                writeSaveFile << bait_value << "\n";
+                for (int i = 0; i < 64; i++)
+                {
+                    writeSaveFile << fish_caught[i] << "\n";
+                }
+                writeSaveFile.close();
             }
             if (buttonClicked == 1) // Quit button clicked, return to menu
             {
@@ -309,6 +357,45 @@ void refresh(Backdrop *background, Character *player, MenuBar *menubar)
     player->Draw();
     menubar->draw();
     LCD.Update();
+}
+
+/**
+ * Asks the user with two buttons if they would like to continue from the last save file
+ * @author A. Seiverth
+ * @return bool
+ *      returns a bool true/false if the user want to continue from save file
+ */
+bool continueFromSave()
+{
+    cout << "previous save file detected" << endl;
+    LCD.SetFontScale(.5);
+    LCD.WriteLine("Previous Save File Detected:");
+    LCD.WriteLine(" ");
+    LCD.WriteLine("Continue with save file?");
+    
+    LCD.SetFontScale(1);
+    LCD.DrawRectangle(xCenter - 80, 180, 60, 20);
+    LCD.WriteAt("Yes", xCenter - 80, 180);
+
+    LCD.DrawRectangle(xCenter + 20, 180, 60, 20);
+    LCD.WriteAt("No", xCenter + 20, 180);
+
+    int x, y;
+    while (1)
+    {
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched and determine where it is touched
+        if (y >= 180 && y <= 200)
+        {
+            if (x >= xCenter - 80 && x <= xCenter - 20)
+            {
+                return true;
+            }
+            else if (x >= xCenter + 20 && x <= xCenter + 80)
+            {
+                return false;
+            }
+        }
+    }
 }
 
 /**

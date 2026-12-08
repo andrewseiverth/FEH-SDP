@@ -44,3 +44,4 @@ simulator_libraries/
 game
 AllTimeStatistics.txt
 CurrentStatistics.txt
+save.txt
