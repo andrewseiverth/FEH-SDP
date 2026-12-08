@@ -158,6 +158,8 @@ int main(void)
         readAllStats.close();
         readCurrentStats.close();
 
+        int distance = currentStats[3];
+
         // currentStats[1] = 1000; // TEST COIN VALUE
 
         // TODO: intro cut scene?????
@@ -239,7 +241,7 @@ int main(void)
                     rowSound.play();
                     rowSoundStartTime = time(NULL);
                 }
-                move(&scenery, &player, &currentStats[3]);
+                move(&scenery, &player, &distance);
             }
 
             // draw stuff to screen
@@ -250,7 +252,7 @@ int main(void)
             LCD.Update();
             Sleep(.01);
 
-            move(&scenery, &player, &currentStats[3]);
+            move(&scenery, &player, &distance);
 
             // check to see if any of the top menu buttons are interacted with
             int buttonClicked = menubar.clicked();
@@ -262,14 +264,15 @@ int main(void)
                 currentStats[2] += time(NULL) - startTime;
                 ofstream writeCurrentStats;
                 //Divide the distance by 10 to get a real-feeling value, then restore value in array
-                int remainder = currentStats[3]%10;
-                currentStats[3] /= 10;
+                int remainder = distance%10;
+                distance /= 10;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 for (int stat : currentStats) {
                     writeCurrentStats << stat << "\n";
                 }
-                currentStats[3] *= 10;
-                currentStats[3] += remainder;
+                distance *= 10;
+                distance += remainder;
+                currentStats[3] = distance;
                 writeCurrentStats.close();
 
                 // save file goes here
