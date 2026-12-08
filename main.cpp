@@ -31,12 +31,13 @@ const string fishNames[] =
 const int soundtrackRunningTime = 89; // secs
 
 // prototypes
+void refresh(Backdrop *, Character *, MenuBar *);
+void darkenScreen(FEHImage);
+bool continueFromSave(void);
 void move(Backdrop *, Character *, int *);
 int fish(int bait_value, int *rarityIndex);
 void dispFish(int, FEHImage[], int *rarityIndex);
 bool fishReel(int *rarityIndex);
-void refresh(Backdrop *, Character *, MenuBar *);
-void darkenScreen(FEHImage);
 void openShop(int *bait_value, int *coins);
 void openFishLog(int fish_caught[], FEHImage *fishPics, FEHImage *silhouettes);
 
@@ -98,6 +99,14 @@ int main(void)
         int fish_caught[64] = {0};
 
         // TODO: check for save file. if exists, ask user if they want to play from it
+        ifstream readSaveFile ("save.txt");
+        if (readSaveFile)
+        {
+            if (continueFromSave())
+            {
+                cout << "continuing from save file" << endl;
+            }
+        }
 
         // Reset current stats for new run
         ofstream writeCurrentStats;
@@ -309,6 +318,45 @@ void refresh(Backdrop *background, Character *player, MenuBar *menubar)
     player->Draw();
     menubar->draw();
     LCD.Update();
+}
+
+/**
+ * Asks the user with two buttons if they would like to continue from the last save file
+ * @author A. Seiverth
+ * @return bool
+ *      returns a bool true/false if the user want to continue from save file
+ */
+bool continueFromSave()
+{
+    cout << "previous save file detected" << endl;
+    LCD.SetFontScale(.5);
+    LCD.WriteLine("Previous Save File Detected:");
+    LCD.WriteLine(" ");
+    LCD.WriteLine("Continue with save file?");
+    
+    LCD.SetFontScale(1);
+    LCD.DrawRectangle(xCenter - 80, 180, 60, 20);
+    LCD.WriteAt("Yes", xCenter - 80, 180);
+
+    LCD.DrawRectangle(xCenter + 20, 180, 60, 20);
+    LCD.WriteAt("No", xCenter + 20, 180);
+
+    int x, y;
+    while (1)
+    {
+        while(!LCD.Touch(&x, &y)); // wait until the screen is touched and determine where it is touched
+        if (y >= 180 && y <= 200)
+        {
+            if (x >= xCenter - 80 && x <= xCenter - 20)
+            {
+                return true;
+            }
+            else if (x >= xCenter + 20 && x <= xCenter + 80)
+            {
+                return false;
+            }
+        }
+    }
 }
 
 /**
