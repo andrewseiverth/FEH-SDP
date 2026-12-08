@@ -451,7 +451,7 @@ int fish (int bait_level, int *rarityIndex)
     if (randNum <= .95*(float)maxNum)
     {
         // smth was caught, let's fish
-        fishNum = 16 * bait_level * pow((randNum / 32768.0), 2) + 1; // function to return random number of fish
+        fishNum = 16 * bait_level * (randNum / 32768.0) + 1; // function to return random number of fish
         cout << fishNum << endl;
     }
 
@@ -639,7 +639,7 @@ bool fishReel(int *rarityIndex)
  */
 void openShop(int *bait_level, int *coins)
 {
-    const int bait_price[] = {0, 100, 500, 10000};
+    const int bait_price[] = {0, 100, 500, 2500};
     int to_buy; // temp var
 
     // load shop gui
