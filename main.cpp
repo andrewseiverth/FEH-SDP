@@ -95,26 +95,51 @@ int main(void)
         LCD.Clear();
 
         int fishNum;
-        int bait_value = 1; // reset bait value to one
-        int fish_caught[64] = {0};
+        int bait_value;
+        int fish_caught[64];
 
         // TODO: check for save file. if exists, ask user if they want to play from it
         ifstream readSaveFile ("save.txt");
-        if (readSaveFile)
+        if (readSaveFile && continueFromSave())
         {
-            if (continueFromSave())
+            cout << "continuing from save file" << endl;
+            // Read saved stats from save file and save to current stats
+            ofstream writeCurrentStats;
+            writeCurrentStats.open("CurrentStatistics.txt");
+            int tempStatsArray[4];
+            for (int i = 0; i < 4; i++) {
+                readSaveFile >> tempStatsArray[i];
+            }
+            for (int i = 0; i < 4; i++) {
+                writeCurrentStats << tempStatsArray[i] << "\n";
+            }
+            writeCurrentStats.close();
+
+            readSaveFile >> bait_value;
+            
+            for (int i = 0; i<numFish; i++)
             {
-                cout << "continuing from save file" << endl;
+                readSaveFile >> fish_caught[i];
             }
         }
+        else
+        {
+            cout << "starting fresh run" << endl;
+            // Reset current stats for new run
+            ofstream writeCurrentStats;
+            writeCurrentStats.open("CurrentStatistics.txt");
+            for (int i = 0; i < 4; i++) {
+                writeCurrentStats << "0" << "\n";
+            }
+            writeCurrentStats.close();
 
-        // Reset current stats for new run
-        ofstream writeCurrentStats;
-        writeCurrentStats.open("CurrentStatistics.txt");
-        for (int i = 0; i < 4; i++) {
-            writeCurrentStats << "0" << "\n";
+            bait_value = 1; // reset bait value to one
+            for (int i = 0; i < numFish; i++)
+            {
+                fish_caught[i] = 0;
+            }
         }
-        writeCurrentStats.close();
+        readSaveFile.close();
 
         // Read in data from all stats and current stats
         ifstream readAllStats, readCurrentStats;
@@ -247,7 +272,18 @@ int main(void)
                 currentStats[3] += remainder;
                 writeCurrentStats.close();
 
-                // TODO: save file goes here
+                // save file goes here
+                ofstream writeSaveFile("save.txt");
+                for (int i = 0; i < 4; i++)
+                {
+                    writeSaveFile << currentStats[i] << "\n";
+                }
+                writeSaveFile << bait_value << "\n";
+                for (int i = 0; i < 64; i++)
+                {
+                    writeSaveFile << fish_caught[i] << "\n";
+                }
+                writeSaveFile.close();
             }
             if (buttonClicked == 1) // Quit button clicked, return to menu
             {
