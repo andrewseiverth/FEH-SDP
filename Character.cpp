@@ -49,8 +49,8 @@ Character::Character(int x, int y) {
     imageIndex = 0;
     xPosition = x;
     yPosition = y;
-    width = 15;
-    height = 40;
+    width = 48;
+    height = 48;
 }
 
 /**

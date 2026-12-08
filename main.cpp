@@ -9,6 +9,7 @@
 #include <Menu.h>
 #include <MenuBar.h>
 #include <time.h>
+#include <math.h>
 
 using namespace std;
 
@@ -266,13 +267,13 @@ int main(void)
                 //Divide the distance by 10 to get a real-feeling value, then restore value in array
                 int remainder = distance%10;
                 distance /= 10;
+                currentStats[3] = distance;
                 writeCurrentStats.open("CurrentStatistics.txt");
                 for (int stat : currentStats) {
                     writeCurrentStats << stat << "\n";
                 }
                 distance *= 10;
                 distance += remainder;
-                currentStats[3] = distance;
                 writeCurrentStats.close();
 
                 // save file goes here
