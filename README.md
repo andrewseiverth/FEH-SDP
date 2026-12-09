@@ -2,6 +2,9 @@
 
 Andrew Seiverth and Preston Duncan final project for FEH
 
+[![Watch the demo](https://img.youtube.com/vi/cGw6aHxKlEQ/0.jpg)](https://youtu.be/cGw6aHxKlEQ)
+
+
 ## Compiling the Game
 1. Install the [FEH SDP Simulator](https://u.osu.edu/sdpsimulator/installation-and-compilation/installation-on-a-personal-device/) and it's dependencies, including [git](https://git-scm.com).
 2. Clone the repo `git clone https://github.com/andrewseiverth/FEH-SDP`
